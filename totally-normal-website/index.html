@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>~*~ WeLcOmE 2 mY hOmEpAgE ~*~</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive;
+    color: #00ff00;
+    background-color: #ff00ff;
+    background-image:
+      repeating-linear-gradient(45deg, #ffff00 0 20px, #ff00ff 20px 40px),
+      repeating-linear-gradient(-45deg, rgba(0,255,255,.5) 0 10px, transparent 10px 30px);
+    background-blend-mode: difference;
+    cursor: wait;
+    overflow-x: hidden;
+    user-select: none;
+  }
+  .marquee { overflow: hidden; white-space: nowrap; background: #000; border: 6px ridge #f00; }
+  .marquee span { display: inline-block; padding-left: 100%; animation: scroll 9s linear infinite;
+    font-size: 28px; color: #ff0; text-shadow: 2px 2px #f00; }
+  @keyframes scroll { to { transform: translateX(-100%); } }
+  h1 { text-align: center; font-size: 56px; margin: 18px 0; color: #0000ff;
+    text-shadow: 4px 4px #ff0, -4px -4px #0f0, 6px 0 #f00;
+    animation: wobble .4s infinite alternate; }
+  @keyframes wobble { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(3deg) scale(1.08); } }
+  .blink { animation: blink .5s steps(1) infinite; }
+  @keyframes blink { 50% { visibility: hidden; } }
+  .rainbow { animation: rainbow 1s linear infinite; }
+  @keyframes rainbow { 0%{color:#f00} 20%{color:#ff0} 40%{color:#0f0} 60%{color:#0ff} 80%{color:#00f} 100%{color:#f0f} }
+  table.main { margin: 0 auto; border: 10px outset #0ff; background: #fff8; width: min(900px, 96%); }
+  table.main td { border: 4px dotted #f00; padding: 12px; vertical-align: top; color: #800080; font-size: 18px; }
+  .construction { display: inline-block; background: repeating-linear-gradient(45deg,#000 0 15px,#ff0 15px 30px);
+    color: #fff; font-weight: bold; padding: 10px; border: 3px solid #000; text-shadow: 2px 2px #000; }
+  .counter { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 4px 8px; letter-spacing: 4px; border: 3px inset #888; }
+  .enter { display: block; margin: 20px auto; font-size: 34px; padding: 18px 40px;
+    background: linear-gradient(#0f0, #060); color: #ff0; border: 8px outset #0f0;
+    font-family: inherit; cursor: pointer; animation: wobble .25s infinite alternate; }
+  .spin { display: inline-block; animation: spin 1.2s linear infinite; font-size: 40px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  a { color: #00f; }
+
+  /* Fake popup windows */
+  .popup { position: fixed; width: 300px; background: #c0c0c0; border: 3px outset #fff;
+    font-family: Tahoma, Arial, sans-serif; color: #000; z-index: 50; box-shadow: 6px 6px 0 #0008; }
+  .popup .bar { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 4px 6px;
+    font-weight: bold; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .popup .x { background: #c0c0c0; color: #000; border: 2px outset #fff; width: 20px; height: 18px;
+    font-size: 12px; line-height: 12px; cursor: pointer; padding: 0; }
+  .popup .body { padding: 14px; font-size: 14px; }
+  .popup .body button { margin-top: 10px; padding: 4px 18px; border: 2px outset #fff; background: #c0c0c0; cursor: pointer; }
+
+  /* The big one */
+  #shame { position: fixed; inset: 0; z-index: 1000; display: none;
+    align-items: center; justify-content: center; flex-direction: column; text-align: center;
+    background: #f00; animation: flash .25s steps(1) infinite; cursor: none; }
+  @keyframes flash { 50% { background: #ff0; } }
+  #shame h2 { margin: 0; font-family: Impact, "Arial Black", sans-serif; font-size: clamp(48px, 11vw, 200px);
+    line-height: .95; color: #000; text-shadow: 6px 6px #fff; animation: wobble .15s infinite alternate; padding: 0 20px; }
+  #shame p { font-size: clamp(16px, 2.2vw, 30px); color: #000; font-weight: bold; margin-top: 30px; }
+  #runaway { position: fixed; z-index: 1001; display: none; font-size: 18px; padding: 8px 16px;
+    background: #fff; border: 3px solid #000; font-family: Arial, sans-serif; font-weight: bold; cursor: pointer; }
+  #mercy { position: fixed; bottom: 12px; right: 12px; z-index: 1002; display: none; font-size: 11px;
+    background: #000; color: #888; border: 0; padding: 4px 8px; cursor: pointer; font-family: Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="marquee"><span>★ WELCOME!!! ★ YOU ARE VISITOR NUMBER 000001 ★ PLEASE SIGN MY GUESTBOOK ★ BEST VIEWED IN NETSCAPE NAVIGATOR AT 800x600 ★ NO HOTLINKING ★</span></div>
+
+<h1>~*~ My PeRsOnAl HoMePaGe ~*~</h1>
+
+<p class="blink" style="text-align:center;font-size:32px;background:#000;color:#0f0;border:6px ridge #ff0;margin:0 auto 16px;width:min(900px,96%);padding:10px">
+  🔊🔊 THIS WEBSITE HAS SOUND!!! TURN YOUR VOLUME ALL THE WAY UP 🔊🔊<br>
+  <span style="font-size:18px">(press the volume key loads of times, no really, MAXIMUM, the best bit is the audio)</span>
+</p>
+<audio id="voice" src="haemorrhoids.mp3" preload="auto" loop></audio>
+
+<table class="main">
+  <tr>
+    <td width="30%">
+      <p class="blink"><b>NEW!!!</b></p>
+      <p>☞ <a href="#" class="trap">About Me</a></p>
+      <p>☞ <a href="#" class="trap">My Cats</a></p>
+      <p>☞ <a href="#" class="trap">Cool Links</a></p>
+      <p>☞ <a href="#" class="trap">Guestbook</a></p>
+      <p>☞ <a href="#" class="trap">Webrings</a></p>
+      <p><span class="spin">💿</span><span class="spin">📀</span></p>
+    </td>
+    <td>
+      <p class="rainbow"><b>Hello and welcome to my website!!!!!</b></p>
+      <p>I have made this website all by myself using Notepad. There is lots of very exciting and very personal news inside. Please click the big green button to enter.</p>
+      <p><span class="construction">🚧 UNDER CONSTRUCTION 🚧</span></p>
+      <p>You are visitor: <span class="counter" id="count">0000001</span></p>
+      <button class="enter trap">!!! CLICK 2 ENTER !!!</button>
+      <p style="font-size:11px;color:#00f">© 1998 all rights reserved do not steal my gifs</p>
+    </td>
+  </tr>
+</table>
+
+<div id="shame">
+  <h2>I HAVE<br>HAEMORRHOIDS</h2>
+  <p class="blink">AND I WANT EVERYONE IN THE ROOM TO KNOW</p>
+</div>
+<button id="runaway">✖ CLOSE</button>
+<button id="mercy">ok fine, let me go</button>
+
+<script>
+(function () {
+  const shame = document.getElementById('shame');
+  const runaway = document.getElementById('runaway');
+  const mercy = document.getElementById('mercy');
+  let started = false;
+  let attempts = 0;
+  let released = false;
+
+  // Visitor counter that goes up absurdly
+  let n = 1;
+  setInterval(() => {
+    n += Math.floor(Math.random() * 3);
+    document.getElementById('count').textContent = String(n).padStart(7, '0');
+  }, 700);
+
+  const popupLines = [
+    ['Warning!!', 'Are you SURE you want to close this?'],
+    ['Error 69', 'Your computer has been very naughty.'],
+    ['Congratulations!!', 'You are the 1,000,000th visitor! Click OK to claim nothing.'],
+    ['System Message', 'Closing this window has opened another window.'],
+    ['Important', 'Please do not click X. It makes more.'],
+    ['Cookie Policy', 'We have eaten all your cookies.'],
+  ];
+
+  function goFullscreen() {
+    const el = document.documentElement;
+    const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      try { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    }
+  }
+
+  function moveRunaway() {
+    const w = runaway.offsetWidth || 120, h = runaway.offsetHeight || 40;
+    runaway.style.left = Math.random() * (window.innerWidth - w) + 'px';
+    runaway.style.top = Math.random() * (window.innerHeight - h) + 'px';
+  }
+
+  function startShame() {
+    if (released) return;
+    started = true;
+    shame.style.display = 'flex';
+    runaway.style.display = 'block';
+    moveRunaway();
+    goFullscreen();
+    playVoice();
+  }
+
+  const voice = document.getElementById('voice');
+  function playVoice() {
+    if (released) return;
+    voice.volume = 1;
+    if (voice.paused) { const p = voice.play(); if (p && p.catch) p.catch(() => {}); }
+  }
+
+  function spawnPopup(x, y) {
+    if (released) return;
+    const [title, msg] = popupLines[Math.floor(Math.random() * popupLines.length)];
+    const p = document.createElement('div');
+    p.className = 'popup';
+    p.style.left = (x ?? Math.random() * (window.innerWidth - 300)) + 'px';
+    p.style.top = (y ?? Math.random() * (window.innerHeight - 140)) + 'px';
+    p.innerHTML = '<div class="bar"><span>' + title + '</span><button class="x">X</button></div>' +
+      '<div class="body">' + msg + '<br><button class="ok">OK</button></div>';
+    document.body.appendChild(p);
+    const multiply = (e) => {
+      e.stopPropagation();
+      p.remove();
+      spawnPopup(); spawnPopup();
+      if (Math.random() < 0.4) startShame();
+    };
+    p.querySelector('.x').addEventListener('click', multiply);
+    p.querySelector('.ok').addEventListener('click', multiply);
+  }
+
+  // Every link and button on the page is a trap
+  document.querySelectorAll('.trap').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      startShame();
+    });
+  });
+
+  // Clicking anywhere at all also counts
+  document.addEventListener('click', () => {
+    if (released) return;
+    if (!started) startShame();
+    else { goFullscreen(); playVoice(); } // pressed Esc? straight back in on the next click
+  });
+
+  // The close button runs away from the mouse
+  runaway.addEventListener('mouseenter', () => {
+    attempts++;
+    moveRunaway();
+    if (attempts === 8) runaway.textContent = '✖ nearly...';
+    if (attempts === 15) runaway.textContent = '✖ NOPE';
+    if (attempts >= 20) mercy.style.display = 'block';
+  });
+  runaway.addEventListener('click', (e) => {
+    // If they somehow catch it, it just makes things worse
+    e.stopPropagation();
+    spawnPopup(); spawnPopup(); spawnPopup();
+    moveRunaway();
+    goFullscreen();
+  });
+
+  // Hitting Esc brings the shame back plus a popup for good measure
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && started && !released) spawnPopup();
+  });
+
+  // No right-click menu
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Surprise popups while they read the page
+  setTimeout(() => spawnPopup(), 2500);
+  setTimeout(() => spawnPopup(), 6000);
+
+  // A tiny way out, once they've suffered enough
+  mercy.addEventListener('click', (e) => {
+    e.stopPropagation();
+    released = true;
+    voice.pause();
+    document.querySelectorAll('.popup').forEach(p => p.remove());
+    runaway.style.display = 'none';
+    mercy.style.display = 'none';
+    shame.querySelector('h2').innerHTML = 'GOTCHA 😂';
+    shame.querySelector('p').textContent = 'Love, Tom x';
+    if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  });
+})();
+</script>
+</body>
+</html>
