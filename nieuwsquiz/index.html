@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nieuwsquiz 18 uur</title>
+<meta name="claude:search" content="Een oefenapp met meerkeuzevragen over het nieuws van de week, in de stijl van een journaal-toets. Je speelt korte rondes van tien vragen, ziet meteen of je antwoord goed is met een korte uitleg, en kunt je foute vragen opnieuw oefenen. Werkt op telefoon en computer. Ook bekend als nieuwsquiz, actualiteitentoets of journaaltoets.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#e2231a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nieuwsquiz">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#14181c,#eef1f4);--soft:light-dark(#5b6670,#a3adb6);--red:#e2231a;--panel:light-dark(#f1f3f5,#1b2128);--line:light-dark(#d9dee3,#2c343d);--ok:light-dark(#0f7a3d,#4cc985);--bad:light-dark(#c4161c,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff}
+.bar{max-width:760px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:12px}
+.logo{background:#fff;color:var(--red);font-weight:900;padding:4px 9px;border-radius:6px;font-size:15px}
+.bar h1{font-size:20px;margin:0;font-weight:900;line-height:1.1}
+.bar small{display:block;font-weight:500;opacity:.9;font-size:13px}
+.stats{margin-inline-start:auto;text-align:end;font-size:14px;font-weight:700;white-space:nowrap}
+</style>
+<header><div class="bar"><span class="logo">18:00</span><div><h1>Nieuwsquiz</h1><small>Week 8 – 14 december 2026</small></div><div class="stats" id="stats"></div></div></header>
+
+<style>
+main{max-width:760px;margin:auto;padding:20px 18px 48px}
+.prog{height:10px;background:var(--panel);border-radius:9px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--panel);color:var(--soft);margin-bottom:10px}
+h2{font-size:clamp(24px,5vw,34px);line-height:1.12;margin:0 0 20px;font-weight:900}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;width:100%;min-height:58px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px;font-weight:500}
+.opt b{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--panel);font-weight:900}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.opt.bad b{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--panel);font-size:17px;display:none}
+.fb.show{display:block}
+.fb strong{display:block;font-size:20px;margin-bottom:4px}
+.go{margin-top:16px;width:100%;min-height:56px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:900;font-size:19px}
+.go.alt{background:var(--panel);color:var(--ink)}
+.hint{color:var(--soft);font-size:14px;margin-top:10px;text-align:center}
+.big{font-size:clamp(56px,16vw,96px);font-weight:900;line-height:1;color:var(--red);margin:8px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.cat{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-size:15px;font-weight:700;min-height:44px}
+.cat.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nh{font-size:22px;font-weight:900;margin:30px 0 10px}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.ni{background:var(--panel);border-radius:12px;padding:12px 14px;border-inline-start:5px solid var(--red)}
+.ni .tag{background:var(--bg);margin-bottom:6px}.ni b{display:block;font-size:18px;line-height:1.2}.ni p{margin:4px 0 0;font-size:16px}
+.tips{margin-top:28px;border-top:2px solid var(--line);padding-top:16px;color:var(--soft);font-size:15px}
+.tips b{color:var(--ink)}
+</style>
+<main id="app"></main>
+
+<script>
+{
+const Q=[
+["Binnenland","Wat is er nieuw in de dienstregeling van de NS die op 14 december begon?",["Alle treinlijnen hebben nu een nummer","Treinen rijden nu 24 uur per dag","Er is geen eerste klas meer","Je kunt alleen nog met je telefoon inchecken"],0,"De nieuwe dienstregeling heeft extra treinen, en alle treinlijnen hebben vanaf nu een nummer."],
+["Binnenland","Vanaf welk station kun je sinds deze week óók rechtstreeks met de trein naar Parijs?",["Groningen","Haarlem","Maastricht","Zwolle"],1,"De trein naar Parijs stopt nu in Amsterdam, Haarlem, Den Haag, Rotterdam, Lage Zwaluwe en Roosendaal."],
+["Binnenland","Welke spoorlijn ging na 87 jaar weer open?",["Coevorden – Bad Bentheim","Groningen – Bremen","Venlo – Keulen","Arnhem – Emmerich"],0,"De lijn tussen Coevorden (Nederland) en Bad Bentheim (Duitsland) heropende na 87 jaar. De Duitse politie onderzoekt sabotage aan die nieuwe verbinding."],
+["Binnenland","Hoe lang zaten mensen in Raalte en omgeving zonder stroom?",["Ongeveer 4 uur","Ongeveer 12 uur","Ruim 40 uur","Een hele week"],2,"Door kortsluiting en brand in een spanningsstation zaten duizenden huishoudens ruim 40 uur zonder stroom."],
+["Binnenland","Welk bedrijf moest de stroomstoring in Raalte oplossen?",["Eneco","Vattenfall","Enexis","TenneT"],2,"Netbeheerder Enexis plaatste een noodstroomvoorziening. Een deel van het station was 'onherstelbaar beschadigd'."],
+["Binnenland","Hoeveel sleepboten waren nodig om het vastgelopen containerschip op de Westerschelde los te trekken?",["3","7","17","40"],2,"Met zeventien sleepboten kwam het schip met duizenden containers weer los. Een eerste poging was mislukt."],
+["Binnenland","Hoe warm is december gemiddeld overdag geworden?",["Boven de 2 graden","Boven de 6,5 graden","Boven de 12 graden","Onder het vriespunt"],1,"De gemiddelde dagtemperatuur in december ligt nu boven de 6,5 °C. Koud winterweer is nergens te bekennen."],
+["Binnenland","Welke dieren zaten onder meer tussen de ruim 100 dieren die in Goes in beslag werden genomen?",["Paarden en koeien","Leguanen en een koningspython","Papegaaien en apen","Honden en katten"],1,"In een vieze woning in Goes zaten ruim 100 dieren, onder wie leguanen en een koningspython, vaak zonder drinkwater."],
+["Binnenland","Wie hield op 14 december de Thorbeckelezing?",["Femke Halsema","Rob Jetten","Koning Willem-Alexander","Ahmed Aboutaleb"],0,"Femke Halsema, burgemeester van Amsterdam, hield de Thorbeckelezing. Diezelfde dag werden nieuwe eurobiljetten bekendgemaakt."],
+["Politiek","Waar wil het kabinet twee grote kerncentrales bouwen?",["Eemshaven (Groningen)","Terneuzen (Zeeland)","Maasvlakte (Rotterdam)","IJmuiden (Noord-Holland)"],1,"De ministerraad hakte de knoop door: twee grote kerncentrales in Terneuzen, Zeeland. Er zijn nog veel praktische vragen."],
+["Politiek","Wie is de premier van Nederland?",["Dick Schoof","Rob Jetten","Dilan Yeşilgöz","Henri Bontenbal"],1,"Rob Jetten (D66) is premier. Deze week zei hij over Musks plan voor een miljoen satellieten: 'Dit moeten we niet willen.'"],
+["Politiek","Elon Musk kreeg groen licht voor een plan met hoeveel satellieten?",["Duizend","Tienduizend","Honderdduizend","Een miljoen"],3,"Het gaat om een miljoen satellieten. Wetenschappers waarschuwen voor schadelijke gevolgen."],
+["Politiek","Wat wordt vanaf 2030 duurder door een extra belasting?",["Vliegtickets","Producten met veel suiker","Benzine","Mobiele telefoons"],1,"Producten met veel suiker kunnen tot 71 procent duurder worden. D66, VVD en CDA spraken dit af."],
+["Politiek","Hoeveel geld komen gemeenten volgens de VNG per jaar tekort voor jeugdzorg?",["4 miljoen euro","40 miljoen euro","4 miljard euro","40 miljard euro"],2,"Gemeenten waarschuwen voor een tekort van 4 miljard euro per jaar: de kosten stijgen sneller dan het geld dat ze krijgen."],
+["Politiek","Wie is voorgedragen als nieuwe Nationale Ombudsman?",["Ton Heerts","Mark Rutte","Femke Halsema","Pieter Omtzigt"],0,"Ton Heerts is voorgedragen. De Tweede Kamer moet de benoeming nog goedkeuren."],
+["Politiek","Welke begroting keurde de Tweede Kamer deze week NIET goed?",["Onderwijs","Defensie","Landbouw","Zorg"],2,"De Kamer keurde 14 van de 15 begrotingen goed, alleen landbouw niet."],
+["Politiek","Hoeveel daklozen zijn er volgens nieuwe schattingen in Nederland?",["Ongeveer 3.000","Ongeveer 33.000","77.000 tot 86.000","Meer dan een miljoen"],2,"De minister schrok: het zijn er waarschijnlijk 77.000 tot 86.000, niet de 33.000 die officieel werden genoemd."],
+["Politiek","Oud-politicus Aad Kosto overleed. Bij welke partij hoorde hij?",["VVD","CDA","PvdA","SP"],2,"Aad Kosto (PvdA) was staatssecretaris van Justitie. In 1991 werd een bomaanslag op zijn huis gepleegd."],
+["Economie","Welk Nederlands chipbedrijf kan miljarden verliezen door een nieuwe Amerikaanse wet over China?",["Philips","ASML","Shell","Booking.com"],1,"ASML zou miljarden euro's per jaar kunnen mislopen als het geen zaken meer mag doen in China."],
+["Economie","Welke apps hadden op 14 december een wereldwijde storing?",["TikTok en Snapchat","WhatsApp, Instagram en Facebook","YouTube en Gmail","Netflix en Spotify"],1,"WhatsApp, Instagram en Facebook (allemaal van Meta) lagen wereldwijd plat. Ook inloggen met DigiD werkte die dag niet."],
+["Buitenland","Waarom viel de Belgische regering?",["Om een schandaal","Om de begroting","Om de koning","Om migratie"],1,"De vijf coalitiepartijen werden het niet eens over de begroting. Premier De Wever bood zijn ontslag aan bij koning Filip."],
+["Buitenland","Wie keerde na negen jaar ballingschap terug naar Spanje?",["Carles Puigdemont","Pedro Sánchez","Rafael Nadal","Koning Felipe"],0,"De Catalaanse separatist Carles Puigdemont is terug in Catalonië. Hij werd in Barcelona ontvangen door voor- én tegenstanders."],
+["Buitenland","In welk land ontplofte een munitiefabriek, waarbij een dorp werd verwoest?",["Polen","Servië","Oekraïne","Hongarije"],1,"In Servië verwoestte de explosie de fabriek en huizen in het dorp Barič. Mogelijk werd er munitie voor Oekraïne gemaakt."],
+["Buitenland","Waar wordt de G20-top gehouden?",["Op een golfresort van Trump in Miami","In het Witte Huis","In Moskou","In Brussel"],0,"De G20 is in Miami, op Trumps golfresort. Poetin doet online mee; Zelensky is niet uitgenodigd."],
+["Buitenland","Wie is de nieuwe premier van Israël?",["Benjamin Netanyahu","Gadi Eisenkot","Yair Lapid","Isaac Herzog"],1,"Gadi Eisenkot leidt een nieuwe minderheidsregering en kondigde een onderzoek aan naar fouten rond de Hamas-aanval. Netanyahu wil de regering ten val brengen."],
+["Buitenland","Hoeveel nieuwe kardinalen benoemde paus Leo?",["Twee","Zeven","Twintig","Honderd"],1,"Paus Leo benoemde zeven nieuwe kardinalen, van wie vier uit Europa."],
+["Buitenland","Ethel Caterham overleed op 117-jarige leeftijd. Wat was bijzonder aan haar?",["Ze was de oudste mens ter wereld","Ze was de eerste vrouwelijke piloot","Ze was koningin","Ze won 5 Olympische medailles"],0,"De Britse Ethel Caterham was de oudste mens ter wereld. Nu is een Amerikaan de oudste."],
+["Buitenland","Achter welke aanval zit volgens de Britse premier Burnham 'bijna zeker' Rusland?",["Een aanval op een vliegveld","Een cyberaanval op de Britse energiesector","Een brand in Londen","Een aanval op een schip"],1,"Premier Burnham zegt dat Rusland bijna zeker achter de cyberaanval op de Britse energiesector zit."],
+["Buitenland","Waartegen protesteerden tienduizenden mensen in Duitsland?",["Tegen de AfD","Tegen hoge huren","Tegen de Olympische Spelen","Tegen het klimaatbeleid"],0,"Zo'n 30.000 mensen in Hamburg en Berlijn eisten onderzoek naar een verbod op de AfD."],
+["Buitenland","Wat gebeurde er in het Amerikaanse Congres?",["De president werd afgezet","Een shutdown werd net voorkomen","Er kwam een nieuw volkslied","Het Congres werd opgeheven"],1,"Het Congres voorkwam op het nippertje een shutdown (de overheid die stilvalt). Er is drie maanden uitstel."],
+["Buitenland","Wat gebeurde er bij een aardbeving in China?",["Niemand raakte gewond","Minstens 61 mensen kwamen om","Er brak een vulkaan uit","De Chinese Muur stortte in"],1,"Bij de aardbeving kwamen minstens 61 mensen om. Reddingswerkers zochten in de vrieskou naar overlevenden."],
+["Buitenland","Welk dier werd in Boston verantwoordelijk gehouden voor meer dan 40 aanvallen op mensen?",["Een wasbeer","Een uil","Een eekhoorn","Een zeemeeuw"],1,"Een uil viel ruim 40 keer mensen aan in Brookline bij Boston. Het gevangen dier is inmiddels dood."],
+["Overig","Welke keuken staat sinds deze week op de UNESCO-lijst van immaterieel erfgoed?",["De Chinese keuken","De Nederlandse keuken","De Amerikaanse keuken","De Britse keuken"],0,"De Chinese keuken kwam op de UNESCO-lijst van immaterieel erfgoed."],
+["Overig","Voor welk kunstwerk werd een recordprijs betaald?",["De Nachtwacht","Een vroege 'De grote golf' van Hokusai","De Mona Lisa","De Schreeuw"],1,"Een vroege houtsnede van 'De grote golf' van de Japanse kunstenaar Hokusai bracht een recordprijs op."],
+["Sport","Waar was de slotdag van de wereldbeker schaatsen?",["Heerenveen","Stavanger","Calgary","Inzell"],1,"De slotdag van de wereldbeker schaatsen was in Stavanger, Noorwegen."]
+];
+const DAY="maandag 14 december";
+const NEWS=[
+["Binnenland","Nieuwe dienstregeling NS","Er rijden meer treinen en elke treinlijn heeft nu een nummer. Je kunt ook vanuit Haarlem en Roosendaal direct naar Parijs."],
+["Politiek","Twee kerncentrales in Zeeland","Het kabinet van premier Jetten wil twee grote kerncentrales bouwen in Terneuzen."],
+["Binnenland","Raalte weer stroom","Na ruim 40 uur zonder stroom door een kapot spanningsstation hebben alle huizen weer stroom."],
+["Buitenland","België zonder regering","De Belgische regering is gevallen omdat de partijen het niet eens werden over de begroting."],
+["Buitenland","Explosie in Servië","Een munitiefabriek ontplofte en verwoestte het dorp Barič. Er zijn veel slachtoffers."],
+["Economie","Storing WhatsApp","WhatsApp, Instagram en Facebook lagen wereldwijd plat. Ook DigiD werkte niet."]
+];
+const CATS=["Alles",...new Set(Q.map(q=>q[0]))];
+const ROUND=10,KEY="nieuwsquiz";
+let st={best:0,wrong:[],streak:0};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let cat="Alles",deck=[],i=0,score=0,picked=false,mode="";
+const app=document.getElementById("app"),stats=document.getElementById("stats");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const upd=()=>{stats.innerHTML=`🔥 ${st.streak}<br><small style="font-weight:500">record ${st.best}</small>`.replace("🔥 ","Reeks ")};
+function home(){
+upd();
+const n=st.wrong.length;
+app.innerHTML=`<span class="tag">${Q.length} vragen over deze week</span>
+<h2>Klaar voor de nieuwstoets?</h2>
+<p>Korte rondes van ${ROUND} vragen. Je ziet meteen of je het goed hebt, met één zin uitleg.</p>
+<div class="cats">${CATS.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+<button class="go" id="start">Start ronde</button>
+<h3 class="nh">Het nieuws van ${esc(DAY)} in 1 minuut</h3>
+<div class="news">${NEWS.map(n=>`<div class="ni"><span class="tag">${esc(n[0])}</span><b>${esc(n[1])}</b><p>${esc(n[2])}</p></div>`).join("")}</div>
+${n?`<button class="go alt" id="fix">Oefen je ${n} foute vraag${n>1?"en":""}</button>`:""}
+<div class="tips"><b>Slim oefenen:</b> doe elke dag één ronde van 2 minuten in plaats van alles op één avond. Fout? Die vraag komt vanzelf terug in “Oefen je foute vragen”. Kijk daarnaast het 18-uurjournaal of het Jeugdjournaal: dan herken je de vragen.</div>`;
+app.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;home()});
+document.getElementById("start").onclick=()=>start("ronde");
+const f=document.getElementById("fix");if(f)f.onclick=()=>start("fout");
+}
+function start(m){
+mode=m;
+let pool=m==="fout"?Q.filter(q=>st.wrong.includes(q[1])):Q.filter(q=>cat==="Alles"||q[0]===cat);
+deck=shuf(pool).slice(0,ROUND).map(q=>{const o=q[2].map((t,k)=>({t,ok:k===q[3]}));return{c:q[0],q:q[1],o:shuf(o),u:q[4]}});
+i=0;score=0;show();
+}
+function show(){
+picked=false;const d=deck[i];
+app.innerHTML=`<div class="prog"><i style="width:${i/deck.length*100}%"></i></div>
+<span class="tag">${esc(d.c)} · vraag ${i+1} van ${deck.length}</span>
+<h2>${esc(d.q)}</h2>
+<div class="opts">${d.o.map((o,k)=>`<button class="opt" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o.t)}</span></button>`).join("")}</div>
+<div class="fb" id="fb"></div>
+<button class="go" id="nx" hidden>${i+1<deck.length?"Volgende":"Bekijk je score"}</button>
+<p class="hint">Tip: je kunt ook op A, B, C of D drukken.</p>`;
+app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+document.getElementById("nx").onclick=next;
+app.querySelector(".opt").focus({preventScroll:true});
+}
+function pick(k){
+if(picked)return;picked=true;const d=deck[i],good=d.o[k].ok;
+app.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(d.o[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("bad")});
+if(good){score++;st.streak++;st.best=Math.max(st.best,st.streak);st.wrong=st.wrong.filter(w=>w!==d.q)}
+else{st.streak=0;if(!st.wrong.includes(d.q))st.wrong.push(d.q)}
+save();upd();
+const fb=document.getElementById("fb");
+fb.innerHTML=`<strong style="color:var(${good?"--ok":"--bad"})">${good?"Goed zo!":"Net niet."}</strong>${esc(d.u)}`;
+fb.classList.add("show");
+const nx=document.getElementById("nx");nx.hidden=false;nx.focus({preventScroll:true});
+}
+function next(){i++;i<deck.length?show():end()}
+function end(){
+const pct=Math.round(score/deck.length*100);
+const msg=pct>=80?"Top! Jij bent klaar voor de toets.":pct>=55?"Voldoende! Nog één rondje en je zit goed.":"Geen zorgen, oefen je foute vragen en probeer het nog eens.";
+app.innerHTML=`<div class="prog"><i style="width:100%"></i></div>
+<span class="tag">Klaar!</span>
+<div class="big">${score}/${deck.length}</div>
+<h2>${msg}</h2>
+<div class="row"><button class="go" id="again">Nieuwe ronde</button>
+${st.wrong.length?`<button class="go alt" id="fix">Foute vragen (${st.wrong.length})</button>`:""}
+<button class="go alt" id="home">Menu</button></div>`;
+document.getElementById("again").onclick=()=>start(mode==="fout"&&st.wrong.length?"fout":"ronde");
+document.getElementById("home").onclick=home;
+const f=document.getElementById("fix");if(f)f.onclick=()=>start("fout");
+}
+document.addEventListener("keydown",e=>{
+if(!deck.length||!app.querySelector(".opt"))return;
+const k="abcd".indexOf(e.key.toLowerCase());
+if(k>=0&&!picked&&k<deck[i].o.length)pick(k);
+else if((e.key==="Enter"||e.key===" ")&&picked&&document.activeElement.id!=="nx"){e.preventDefault();next()}
+});
+home();
+}
+</script>
+</body>
+</html>
