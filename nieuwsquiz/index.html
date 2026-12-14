@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Een oefenapp met meerkeuzevragen over het nieuws van de week, in de stijl van een journaal-toets. Je speelt korte rondes van tien vragen, ziet meteen of je antwoord goed is met een korte uitleg, en kunt je foute vragen opnieuw oefenen. Werkt op telefoon en computer. Ook bekend als nieuwsquiz, actualiteitentoets of journaaltoets.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#e2231a">
+<meta name="theme-color" content="#8fbf5a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nieuwsquiz">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#14181c,#eef1f4);--soft:light-dark(#5b6670,#a3adb6);--red:#e2231a;--panel:light-dark(#f1f3f5,#1b2128);--line:light-dark(#d9dee3,#2c343d);--ok:light-dark(#0f7a3d,#4cc985);--bad:light-dark(#c4161c,#ff6b6b)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfdf6,#141a13);--ink:light-dark(#14181c,#eef1f4);--soft:light-dark(#5b6670,#a3adb6);--red:light-dark(#4f7d2f,#a8d672);--panel:light-dark(#eef6e4,#1f2a1d);--line:light-dark(#d9dee3,#2c343d);--ok:light-dark(#0f7a3d,#4cc985);--bad:light-dark(#c4161c,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -69,13 +69,78 @@ h2{font-size:clamp(24px,5vw,34px);line-height:1.12;margin:0 0 20px;font-weight:9
 .tips{margin-top:28px;border-top:2px solid var(--line);padding-top:16px;color:var(--soft);font-size:15px}
 .tips b{color:var(--ink)}
 </style>
+<style>
+/* 🦄🍵 unicorn + matcha theme */
+:root{--pink:light-dark(#ff5fa8,#ff8cc4);--lilac:light-dark(#9b5cff,#c39bff);--sky:light-dark(#2aa8e0,#6fd0ff);--matcha:light-dark(#6a9e3c,#a8d672);--sun:light-dark(#f0a500,#ffd25e);
+--rainbow:linear-gradient(90deg,#ff8cc4,#c39bff,#8fd3ff,#a8d672,#ffe17a)}
+body{background:radial-gradient(circle at 10% 20%,color-mix(in srgb,var(--pink) 10%,transparent) 0 120px,transparent 121px),radial-gradient(circle at 90% 60%,color-mix(in srgb,var(--matcha) 12%,transparent) 0 160px,transparent 161px),radial-gradient(circle at 30% 90%,color-mix(in srgb,var(--lilac) 10%,transparent) 0 140px,transparent 141px),var(--bg);background-attachment:fixed}
+body::before{content:"🦄 ✨ 🍵 🌈 🦄 💖 🍵 ⭐";position:fixed;inset:auto 0 6px 0;text-align:center;font-size:20px;letter-spacing:10px;white-space:nowrap;overflow:hidden;opacity:.22;pointer-events:none;z-index:-1}
+header{background:var(--rainbow);color:#2a1840;box-shadow:0 4px 0 color-mix(in srgb,var(--lilac) 35%,transparent)}
+.logo{background:#fff;color:#6a2fd0;box-shadow:0 2px 0 #c39bff}
+.logo::before{content:"🦄 "}
+.bar h1::after{content:" 🍵"}
+.bar small{opacity:1}
+.prog{height:14px;border:2px solid color-mix(in srgb,var(--lilac) 40%,transparent)}
+.prog i{background:var(--rainbow)}
+.tag{background:color-mix(in srgb,var(--lilac) 18%,var(--bg));color:var(--lilac)}
+h2{background:linear-gradient(90deg,var(--lilac),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.opt{border-radius:16px}
+.opt:nth-child(1) b{background:color-mix(in srgb,var(--pink) 25%,var(--bg));color:var(--pink)}
+.opt:nth-child(2) b{background:color-mix(in srgb,var(--lilac) 25%,var(--bg));color:var(--lilac)}
+.opt:nth-child(3) b{background:color-mix(in srgb,var(--sky) 25%,var(--bg));color:var(--sky)}
+.opt:nth-child(4) b{background:color-mix(in srgb,var(--matcha) 25%,var(--bg));color:var(--matcha)}
+.opt:hover:not(:disabled){border-color:var(--lilac);transform:translateY(-1px)}
+.opt{transition:transform .15s}
+.opt.ok b,.opt.bad b{color:#fff}
+.opt.ok b{background:var(--ok)}.opt.bad b{background:var(--bad)}
+.fb{border:2px dashed color-mix(in srgb,var(--matcha) 50%,transparent)}
+.go{background:linear-gradient(90deg,#5f9433,#86b94f);color:#fff;border-radius:16px;box-shadow:0 4px 0 #3f6b1f}
+.go::after{content:" 🍵"}
+.go.alt{background:color-mix(in srgb,var(--pink) 16%,var(--bg));color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--pink) 45%,transparent)}
+.go.alt::after{content:" 🦄"}
+.go:active{transform:translateY(3px);box-shadow:none}
+.big{background:var(--rainbow);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big::after{content:" 🦄";-webkit-text-fill-color:initial}
+.cat:nth-child(5n+1){border-color:var(--pink)}.cat:nth-child(5n+2){border-color:var(--lilac)}.cat:nth-child(5n+3){border-color:var(--sky)}.cat:nth-child(5n+4){border-color:var(--matcha)}.cat:nth-child(5n){border-color:var(--sun)}
+.cat.on{background:var(--lilac);border-color:var(--lilac);color:#fff}
+.nh::before{content:"🌈 "}
+.ni{border-inline-start:none;border:2px solid;border-radius:16px}
+.ni:nth-child(5n+1){border-color:var(--pink);background:color-mix(in srgb,var(--pink) 9%,var(--bg))}
+.ni:nth-child(5n+2){border-color:var(--lilac);background:color-mix(in srgb,var(--lilac) 9%,var(--bg))}
+.ni:nth-child(5n+3){border-color:var(--sky);background:color-mix(in srgb,var(--sky) 9%,var(--bg))}
+.ni:nth-child(5n+4){border-color:var(--matcha);background:color-mix(in srgb,var(--matcha) 10%,var(--bg))}
+.ni:nth-child(5n){border-color:var(--sun);background:color-mix(in srgb,var(--sun) 10%,var(--bg))}
+.ni summary{color:var(--lilac)}.ni summary::after{content:" ✨"}
+.tips{border-top:3px dotted var(--pink)}
+.tips b::before{content:"🍵 "}
+</style>
 <main id="app"></main>
 
 <script>
 {
 const Q=[
-["Binnenland","Op welke school vond maandag een dodelijke steekpartij plaats?",["Da Vinci College in Dordrecht","Grafisch Lyceum in Rotterdam","ROC van Amsterdam","Summa College in Eindhoven"],0,"Op het Da Vinci College, een mbo-school in Dordrecht, werd iemand doodgestoken. De politie hield één verdachte aan."],
-["Binnenland","Welke speciale politie-eenheid was bij de steekpartij in Dordrecht?",["De DSI (Dienst Speciale Interventies)","De marechaussee","De ME","De verkeerspolitie"],0,"De DSI, de speciale eenheid van de politie, was ter plaatse."],
+["Binnenland", "Hoe oud was de leerling die op het Da Vinci College in Dordrecht werd doodgestoken?", ["14 jaar", "17 jaar", "19 jaar", "22 jaar"], 1, "Het slachtoffer was 17 jaar en kwam uit de gemeente Molenlanden."],
+["Buitenland", "Hoe heet het golfresort van Trump waar de G20-top wordt gehouden?", ["Mar-a-Lago", "Trump Tower", "Trump National Doral Miami", "Camp David"], 2, "De top is op Trump National Doral Miami. Mar-a-Lago is Trumps privéclub, waar het diner was."],
+["Buitenland", "Hoe doet de Russische president Poetin mee aan de G20-top?", ["Hij is er zelf", "Online, via een scherm", "Hij stuurt een brief", "Hij doet niet mee"], 1, "Poetin doet online mee via een scherm. Zelensky mocht niet komen. Europese leiders gaven Poetin weerwoord."],
+["Buitenland", "Wat staat er in het 22ste sanctiepakket van de EU tegen Rusland?", ["Russische (oud-)militairen krijgen geen visum meer", "Russen mogen geen auto's meer kopen", "Rusland mag geen gas meer leveren aan China", "Russische tv wordt verboden"], 0, "Russische militairen en oud-militairen krijgen geen visum meer voor de EU. Nederland wil ook een verbod voor Russische toeristen."],
+["Binnenland", "Hoeveel verdachten heeft de politie aangehouden na de steekpartij in Dordrecht?", ["Twee", "Eén", "Drie", "Vijf"], 0, "Er zijn twee jongens van 17 aangehouden."],
+["Binnenland", "Uit welke plaats komen de twee verdachten van de steekpartij in Dordrecht?", ["Rotterdam", "Breda", "Papendrecht", "Gorinchem"], 2, "De twee verdachten zijn jongens van 17 uit Papendrecht. Eén werd bij de school opgepakt, de ander in Papendrecht."],
+["Binnenland", "Welke minister noemde de steekpartij in Dordrecht 'verschrikkelijk'?", ["Minister van Defensie", "Minister van Onderwijs Rianne Letschert", "Minister van Financiën", "Minister van Landbouw"], 1, "Onderwijsminister Rianne Letschert condoleerde de nabestaanden. Burgemeester Nanning Mol leefde ook mee."],
+["Binnenland", "Hoeveel verdachten van het geweld in Overasselt moeten van de rechter vast blijven zitten?", ["4", "14", "104", "34"], 3, "Alle 34 verdachten die voor de rechter stonden blijven vast, onder wie twee minderjarigen."],
+["Binnenland", "Wat gebeurde er op 1 september bij het huis van Jan G. in Overasselt?", ["Er brak een grote brand uit", "Een beveiliger werd doodgeschoten en twee agenten raakten zwaargewond", "Er werd ingebroken", "Er ontplofte een bom"], 1, "Een gewapende groep kwam 's nachts naar het huis. Een beveiliger werd doodgeschoten, twee agenten raakten zwaargewond."],
+["Economie", "Welke vogel komt op het nieuwe biljet van 10 euro?", ["De ooievaar", "De jan-van-gent", "De kluut", "De ijsvogel"], 3, "Op 10 euro komt de ijsvogel. De ooievaar komt op 50 euro en de rotskruiper op 5 euro."],
+["Economie", "Wanneer krijgen we de nieuwe eurobiljetten in onze portemonnee?", ["Volgend jaar", "In 2040", "Nooit, het blijft een ontwerp", "In 2030 of 2031"], 3, "De ECB verwacht dat de nieuwe biljetten vanaf 2030 of 2031 in omloop komen."],
+["Economie", "Hoeveel Europeanen stemden mee over de nieuwe eurobiljetten?", ["Ongeveer 10.000", "Ongeveer 1 miljoen", "Bijna 10 miljoen", "Meer dan 300 miljoen"], 2, "Bijna 10 miljoen Europeanen stemden, onder wie 630.000 Nederlanders."],
+["Overig", "Welke organisatie beheert DigiD, dat maandag een storing had?", ["Logius", "De Belastingdienst", "DUO", "De RDW"], 0, "Logius, een overheidsorganisatie, beheert DigiD. De storing begon om 08.20 uur."],
+["Buitenland", "Hoeveel woningen raakten zeker beschadigd door de aardbeving in China?", ["Ongeveer 60", "Ongeveer 640", "Zeker 6380", "Ruim 630.000"], 2, "Er zijn zeker 6380 woningen beschadigd in de provincie Gansu."],
+["Buitenland", "Waar was de Chinese president Xi toen de aardbeving gebeurde?", ["In Miami voor de G20-top", "In Peking", "In Moskou", "In Gansu zelf"], 0, "Xi was in Miami voor de G20. Hij beval van daaruit een grote reddingsoperatie."],
+["Buitenland", "Welke luchtmachtbasis in Koeweit zegt Iran te hebben aangevallen?", ["Ramstein", "Ali Al Salem", "Incirlik", "Volkel"], 1, "Iran zegt basis Ali Al Salem te hebben aangevallen, waar het Amerikaanse leger zit. Koeweit schoot op Iraanse drones."],
+["Buitenland", "Waarom viel Iran Koeweit volgens de Revolutionaire Garde aan?", ["Om olie te stelen", "Uit wraak voor een Amerikaans bombardement", "Omdat Koeweit Iran aanviel", "Per ongeluk"], 1, "De Revolutionaire Garde noemt het vergelding voor een Amerikaans bombardement. De VS hebben dat bombardement niet bevestigd."],
+["Buitenland", "Welke Russische cyberafdeling krijgt sancties van het VK na de aanval op het Britse energienetwerk?", ["Unit 8200", "Lazarus", "Centrum 16", "Anonymous"], 2, "Centrum 16 hoort bij de Russische geheime dienst FSB. Rusland ontkent de aanval."],
+["Economie", "Vanaf hoeveel euro kun je met Govolta direct naar Parijs?", ["9 euro", "19 euro", "49 euro", "99 euro"], 1, "Kaartjes kosten vanaf 19 euro, goedkoper dan de Eurostar."],
+["Economie", "Hoe lang duurt de treinreis van Govolta van Amsterdam naar Parijs?", ["Ruim 3 uur", "Ruim 5 uur", "Ruim 7 uur", "Ruim 10 uur"], 2, "De rit duurt ruim 7 uur, ongeveer twee keer zo lang als met de Eurostar, door de vele stops."],
+["Buitenland", "Welk land, het enige Afrikaanse G20-lid, mocht niet naar de G20-top in Miami komen?", ["Nigeria", "Egypte", "Kenia", "Zuid-Afrika"], 3, "Zuid-Afrika en Oekraïne mochten niet komen. Poetin doet online mee."],
+["Buitenland", "Wie gaat er namens Nederland naar de G20-top in Miami?", ["Koning Willem-Alexander", "Femke Halsema", "Premier Rob Jetten", "Dick Schoof"], 2, "Premier Rob Jetten gaat. Nederland is geen vast lid, maar is voor de twaalfde keer te gast."],
 ["Buitenland","Hoe heet het Servische dorp dat door de explosie van een munitiefabriek werd verwoest?",["Barič","Novi Sad","Niš","Kragujevac"],0,"De fabriek Prva Iskra staat in Barič, bij Belgrado. Alle ruim 6000 inwoners werden geëvacueerd."],
 ["Buitenland","Hoeveel mensen raakten ongeveer gewond bij de explosie in Servië?",["Ongeveer 17","Ongeveer 170","Ongeveer 1700","Ongeveer 17.000"],2,"Er vielen ongeveer 1700 gewonden. De premier riep drie dagen nationale rouw uit."],
 ["Buitenland","Hoeveel moest de Belgische regering minstens bezuinigen?",["1 miljoen euro","100 miljoen euro","10 miljard euro","1000 miljard euro"],2,"Er moest minstens 10 miljard euro bezuinigd worden. De partijen werden het niet eens."],
@@ -123,14 +188,15 @@ const Q=[
 ];
 const DAY="maandag 14 december";
 const NEWS=[
-["Binnenland","Dode bij steekpartij op mbo-school in Dordrecht","Bij een steekpartij op het Da Vinci College in Dordrecht is iemand om het leven gekomen.",["Waar: Da Vinci College, een mbo-school in Dordrecht","Wanneer: maandag 14 december","Hoe: er werd iemand neergestoken (met een mes); één persoon overleed","Verdachte: de politie heeft één verdachte aangehouden","Ook ter plekke: de DSI (Dienst Speciale Interventies, speciale eenheid van de politie)","Nog onbekend: wat er precies gebeurde en waarom"]],
-["Buitenland","Explosie in munitiefabriek in Servië","Een munitiefabriek ontplofte in het dorp Barič, vlak bij Belgrado. Het hele dorp werd geëvacueerd.",["Fabriek: Prva Iskra, in Barič (bij Obrenovac), ten zuidwesten van hoofdstad Belgrado","Wat: meer dan tien explosies binnen 15 minuten, daarna brand","Doden: eerst 11, later opgelopen tot 14 (onder wie een brandweerman)","Gewonden: ongeveer 1700, van wie 41 kinderen in het ziekenhuis","Evacuatie: alle ruim 6000 inwoners van Barič moesten weg","Rouw: de premier riep drie dagen nationale rouw uit","Oorzaak: nog onbekend; sabotage wordt niet uitgesloten","Mogelijk maakte de fabriek munitie voor Oekraïne"]],
-["Buitenland","Belgische regering gevallen","De Belgische regering van premier De Wever is gevallen omdat de partijen het niet eens werden over de begroting.",["Wie: premier Bart De Wever (partij N-VA)","Coalitie: vijf partijen","Waarom: ze moesten minstens 10 miljard euro bezuinigen; Vooruit wilde rijken meer belasting laten betalen, MR stemde tegen het voorstel","Wanneer: koning Filip nam zaterdag 12 december het ontslag aan","Hoe nu verder: de regering doet alleen nog het dagelijkse werk; waarschijnlijk komen er nieuwe verkiezingen"]],
-["Buitenland","Aardbeving in China","Bij een aardbeving in de Chinese provincie Gansu zijn zeker 61 mensen omgekomen.",["Waar: provincie Gansu, ongeveer 140 km van de stad Lanzhou","Wanneer: om 05.13 uur 's ochtends (Chinese tijd)","Kracht: 5,8 volgens Chinese media (5,4 volgens de Amerikanen)","Slachtoffers: zeker 61 doden en 121 gewonden; tientallen mensen zitten vast onder puin","Schade: ruim 6380 huizen beschadigd","Moeilijk: het is ongeveer -3 graden en wegen zijn geblokkeerd","President Xi Jinping (op de G20 in Miami) gaf opdracht voor een grote reddingsactie"]],
-["Economie","Storing WhatsApp, Instagram en Facebook","De apps van Meta werkten urenlang niet goed, over de hele wereld.",["Wanneer: maandag 14 december, van ongeveer 04.50 tot 08.30 uur","Hoe lang: bijna 4 uur","Wat: berichten kwamen niet aan, foto's laadden niet","Oorzaak: nog niet bekend","Meta bood excuses aan","Diezelfde dag: storing bij DigiD, mensen konden niet inloggen"]],
-["Binnenland","Halsema en nieuwe eurobiljetten","Burgemeester Halsema hield de Thorbeckelezing en de ECB liet het ontwerp van nieuwe eurobiljetten zien.",["Femke Halsema is burgemeester van Amsterdam","Thorbeckelezing: jaarlijkse lezing in Den Haag","Onderwerp: het vrije woord (vrijheid van meningsuiting) en hoe je dat beschermt","Eurobiljetten: de ECB (Europese Centrale Bank) maakte het nieuwe ontwerp bekend","Inwoners van de EU mochten meekiezen; er waren tien ontwerpers, onder wie een Nederlander"]],
-["Binnenland","Nieuwe dienstregeling NS","Sinds zondag 13 december rijden er meer treinen en heeft elke treinlijn een nummer.",["Nieuw: alle treinlijnen hebben een nummer","Meer treinen op het spoor","Naar Parijs: direct vanaf Amsterdam, Haarlem, Den Haag, Rotterdam, Lage Zwaluwe en Roosendaal","Spoorlijn Coevorden – Bad Bentheim weer open na 87 jaar","De Duitse politie onderzoekt sabotage aan die nieuwe verbinding"]],
-["Politiek","Twee kerncentrales in Terneuzen","Het kabinet heeft besloten: er komen twee grote kerncentrales in Terneuzen, Zeeland.",["Wie besloot: de ministerraad (het kabinet van premier Rob Jetten)","Waar: Terneuzen, provincie Zeeland","Hoeveel: twee grote kerncentrales","Er zijn nog veel praktische vragen over de bouw"]]
+["Binnenland", "Leerling (17) doodgestoken op mbo-school in Dordrecht", "Op het Da Vinci College in Dordrecht is een 17-jarige leerling doodgestoken; de politie pakte twee jongens van 17 op.", ["Wie: het slachtoffer is 17 jaar, uit de gemeente Molenlanden, en zat volgens leerlingen op de school", "Waar: Da Vinci College, een mbo-school aan de Patersweg in Dordrecht", "Wanneer: maandag 14 december, rond 11.30 uur", "Hoe: het slachtoffer werd neergestoken; ondanks reanimatie overleed hij", "Verdachten: twee jongens van 17 uit Papendrecht; één opgepakt bij de school, de ander in Papendrecht", "Politie: grote inzet, ook de DSI (speciale eenheid) en een politiehelikopter", "Leerlingen: moesten in het lokaal blijven en werden daarna in groepjes naar buiten gebracht", "Reacties: burgemeester Nanning Mol noemt het 'een nachtmerrie'; minister Rianne Letschert (Onderwijs) noemt het verschrikkelijk", "Hoe nu verder: de politie zoekt uit wat het motief was; 's avonds een bijeenkomst voor ouders en studenten", "Ook in Amsterdam: op een vmbo-school aan de Betuwestraat raakte een jongen lichtgewond door een medeleerling"]],
+["Binnenland", "Verdachten Overasselt blijven vastzitten", "De rechtbank in Arnhem laat geen enkele verdachte van het geweld bij het huis van crimineel Jan G. in Overasselt vrij.", ["Wat gebeurde er: in de nacht van 1 september werd bij het huis van Jan G. een beveiliger doodgeschoten", "Gewonden: twee politieagenten raakten zwaargewond", "Wie: een gewapende groep, die waarschijnlijk de opdracht had om iedereen daar te doden", "Getallen: 41 verdachten opgepakt; 34 stonden nu voor de rechter, onder wie twee minderjarigen", "Besluit: rechtbank Arnhem: alle 34 blijven in de cel", "Waarom: genoeg aanwijzingen dat ze meededen; vrijlaten zou niet uit te leggen zijn door de onrust", "Hoe nu verder: de zaak gaat verder in februari; naar de opdrachtgevers loopt een apart onderzoek"]],
+["Economie", "Nieuwe eurobiljetten met vogels", "De Europese Centrale Bank heeft bekendgemaakt dat er vogels op de nieuwe eurobiljetten komen.", ["Wie: Christine Lagarde, president van de ECB (Europese Centrale Bank)", "Vogels: 5 euro rotskruiper, 10 euro ijsvogel, 20 euro bijeneter, 50 euro ooievaar, 100 euro kluut, 200 euro jan-van-gent", "Achterkant: Europese instellingen, zoals het Europees Parlement en de Europese Commissie", "Ontwerpers: de Duitse illustrator Gisela Goppel en ontwerper Florian Toperngpong", "Stemmen: bijna 10 miljoen Europeanen stemden mee, onder wie 630.000 Nederlanders", "Keuze: uit tien ontwerpen; ook een Nederlands ontwerpbureau (Studio Joost Grootens) deed mee", "Waarom: eerste helemaal nieuwe serie in 25 jaar; moeilijker na te maken", "Geen nieuw biljet van 500 euro (oude blijven wel geldig)", "Hoe nu verder: de nieuwe biljetten komen in 2030 of 2031 in je portemonnee"]],
+["Overig", "Storingen bij Meta en DigiD", "WhatsApp, Instagram en Facebook werkten urenlang slecht, en later konden mensen niet inloggen met DigiD.", ["Bedrijf: Meta (van WhatsApp, Instagram en Facebook)", "Wanneer: maandagochtend van 04.50 tot ongeveer 08.30 uur, over de hele wereld", "Wat: berichten kwamen niet aan en foto's laadden niet", "Oorzaak: nog niet bekend; Meta bood excuses aan", "DigiD: storing vanaf 08.20 uur, sommige mensen konden niet inloggen bij de overheid", "Wie beheert DigiD: Logius, een organisatie van de overheid", "Advies: probeer het later nog eens; de oorzaak wordt onderzocht", "Ook: in Tilburg zijn afspraken in het stadhuis afgelast door een cyberincident (bruiloften gaan wel door)"]],
+["Buitenland", "Aardbeving in China", "Bij een aardbeving in de provincie Gansu zijn zeker 61 mensen omgekomen.", ["Waar: provincie Gansu, midden in China, ongeveer 140 km van de stad Lanzhou", "Wanneer: om 05.13 uur 's ochtends (Chinese tijd)", "Kracht: 5,8 volgens Chinese media, 5,4 volgens de Amerikaanse USGS", "Doden en gewonden: zeker 61 doden en 121 gewonden; tientallen mensen zitten nog onder puin", "Schade: zeker 6380 woningen beschadigd; wegen geblokkeerd door aardverschuivingen", "Moeilijk: vrieskou van ongeveer -3 graden", "Reactie: president Xi (op dat moment in Miami voor de G20) beval een grote reddingsoperatie"]],
+["Buitenland", "Iran valt Koeweit opnieuw aan", "Iran heeft voor de derde keer in een maand Koeweit aangevallen; ook werd een tanker geraakt.", ["Wie: het leger van Iran (de Revolutionaire Garde)", "Doel: luchtmachtbasis Ali Al Salem in Koeweit, waar het Amerikaanse leger zit", "Hoe: met drones; Koeweit schoot terug met luchtafweer", "Waarom: volgens Iran wraak (vergelding) voor een Amerikaans bombardement", "Tanker: voor de kust van Oman geraakt door een onbekend projectiel", "Iran beweert: drie tankers in de Straat van Hormuz voeren op zeemijnen (niet bevestigd)", "Eerder: eind november kwamen twee Italianen om bij een drone-aanval op Koeweit", "Reactie: Koeweit is woedend; de VS dreigen Iran opnieuw te bombarderen"]],
+["Buitenland", "Britse premier: Rusland achter cyberaanval", "Volgens premier Burnham zat Rusland vrijwel zeker achter een cyberaanval op de Britse energie.", ["Wie: de Britse premier Burnham", "Wat: een cyberaanval (hack) op het Britse energienetwerk in juni", "Dader: volgens de Britten de Russische geheime dienst FSB, de afdeling Centrum 16", "Gevolg: beperkt; het energienetwerk was volgens de regering nooit in gevaar", "Straf: het VK legt sancties op aan Centrum 16", "Waarom: het VK en Polen zijn volgens Burnham doelwit omdat ze Oekraïne steunen", "Reactie Rusland: de Russische ambassade in Londen ontkent de aanval"]],
+["Economie", "Goedkope trein naar Parijs", "Het bedrijf Govolta rijdt vanaf vandaag een goedkope, directe trein van Amsterdam naar Parijs.", ["Bedrijf: Govolta, een budgettreinbedrijf", "Route: Amsterdam, Haarlem, Den Haag, Rotterdam, Lage Zwaluwe, Roosendaal, Antwerpen, Gent, Arras, Amiens, Parijs Gare du Nord", "Prijs: kaartjes vanaf 19 euro, goedkoper dan de Eurostar", "Reistijd: ruim 7 uur (de Eurostar doet er ongeveer de helft over)", "Plek: voor 840 reizigers", "Rijdagen: tot 4 januari elke dag (niet met kerst en oud en nieuw), vanaf april weer elke dag", "Kritiek: veel klachten over Govolta's trein naar Berlijn (vertraging, vieze treinen)"]],
+["Buitenland", "G20-top in Miami", "De leiders van de grootste economieën vergaderen op een golfresort van Trump; Poetin doet mee via een scherm.", ["Waar: Trump National Doral Miami, een golfresort van Trump (VS); koffie in Trump-bekers", "Nederland: premier Rob Jetten, voor de twaalfde keer te gast (Nederland is geen vast lid)", "Poetin: doet online mee, via een scherm; Zelensky (Oekraïne) en Zuid-Afrika mochten niet komen", "Jetten: 'Iedereen voelt enig ongemak'; hij wil Poetin zeggen dat Rusland de oorlog begon", "Europese leiders lopen niet weg, maar geven Poetin weerwoord", "Jetten wil met Trump praten over de Match Act (slecht voor chipmachinemaker ASML) en de sancties tegen het Strafhof (ICC)", "Zelfde dag: de EU neemt het 22ste sanctiepakket tegen Rusland aan", "Daarin: Russische (oud-)militairen krijgen geen visum meer voor de EU; Nederland wil ook een verbod voor Russische toeristen"]]
 ];
 const CATS=["Alles",...new Set(Q.map(q=>q[0]))];
 const ROUND=10,KEY="nieuwsquiz";
@@ -184,7 +250,7 @@ if(good){score++;st.streak++;st.best=Math.max(st.best,st.streak);st.wrong=st.wro
 else{st.streak=0;if(!st.wrong.includes(d.q))st.wrong.push(d.q)}
 save();upd();
 const fb=document.getElementById("fb");
-fb.innerHTML=`<strong style="color:var(${good?"--ok":"--bad"})">${good?"Goed zo!":"Net niet."}</strong>${esc(d.u)}`;
+fb.innerHTML=`<strong style="color:var(${good?"--ok":"--bad"})">${good?"Goed zo! 🦄✨":"Net niet. 🍵"}</strong>${esc(d.u)}`;
 fb.classList.add("show");
 const nx=document.getElementById("nx");nx.hidden=false;nx.focus({preventScroll:true});
 }
