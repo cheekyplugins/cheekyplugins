@@ -33,7 +33,7 @@ header{background:var(--red);color:#fff}
 .bar small{display:block;font-weight:500;opacity:.9;font-size:13px}
 .stats{margin-inline-start:auto;text-align:end;font-size:14px;font-weight:700;white-space:nowrap}
 </style>
-<header><div class="bar"><span class="logo">18:00</span><div><h1>Nieuwsquiz</h1><small>Week 8 – 14 december 2026</small></div><div class="stats" id="stats"></div></div></header>
+<header><div class="bar"><span class="logo">18:00</span><div><h1>Nieuwsquiz</h1><small>Week 8 – 14 december 2026 · bijgewerkt 14 dec</small></div><div class="stats" id="stats"></div></div></header>
 
 <style>
 main{max-width:760px;margin:auto;padding:20px 18px 48px}
@@ -64,6 +64,7 @@ h2{font-size:clamp(24px,5vw,34px);line-height:1.12;margin:0 0 20px;font-weight:9
 .nh{font-size:22px;font-weight:900;margin:30px 0 10px}
 .news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
 .ni{background:var(--panel);border-radius:12px;padding:12px 14px;border-inline-start:5px solid var(--red)}
+.ni details{margin-top:8px}.ni summary{cursor:pointer;font-weight:700;color:var(--red);min-height:32px}.ni ul{margin:6px 0 0;padding-inline-start:20px;font-size:15px}.ni li{margin:3px 0}
 .ni .tag{background:var(--bg);margin-bottom:6px}.ni b{display:block;font-size:18px;line-height:1.2}.ni p{margin:4px 0 0;font-size:16px}
 .tips{margin-top:28px;border-top:2px solid var(--line);padding-top:16px;color:var(--soft);font-size:15px}
 .tips b{color:var(--ink)}
@@ -73,6 +74,17 @@ h2{font-size:clamp(24px,5vw,34px);line-height:1.12;margin:0 0 20px;font-weight:9
 <script>
 {
 const Q=[
+["Binnenland","Op welke school vond maandag een dodelijke steekpartij plaats?",["Da Vinci College in Dordrecht","Grafisch Lyceum in Rotterdam","ROC van Amsterdam","Summa College in Eindhoven"],0,"Op het Da Vinci College, een mbo-school in Dordrecht, werd iemand doodgestoken. De politie hield één verdachte aan."],
+["Binnenland","Welke speciale politie-eenheid was bij de steekpartij in Dordrecht?",["De DSI (Dienst Speciale Interventies)","De marechaussee","De ME","De verkeerspolitie"],0,"De DSI, de speciale eenheid van de politie, was ter plaatse."],
+["Buitenland","Hoe heet het Servische dorp dat door de explosie van een munitiefabriek werd verwoest?",["Barič","Novi Sad","Niš","Kragujevac"],0,"De fabriek Prva Iskra staat in Barič, bij Belgrado. Alle ruim 6000 inwoners werden geëvacueerd."],
+["Buitenland","Hoeveel mensen raakten ongeveer gewond bij de explosie in Servië?",["Ongeveer 17","Ongeveer 170","Ongeveer 1700","Ongeveer 17.000"],2,"Er vielen ongeveer 1700 gewonden. De premier riep drie dagen nationale rouw uit."],
+["Buitenland","Hoeveel moest de Belgische regering minstens bezuinigen?",["1 miljoen euro","100 miljoen euro","10 miljard euro","1000 miljard euro"],2,"Er moest minstens 10 miljard euro bezuinigd worden. De partijen werden het niet eens."],
+["Buitenland","Bij welke partij hoort de Belgische premier Bart De Wever?",["N-VA","Vlaams Belang","Vooruit","MR"],0,"Bart De Wever is van de N-VA. Koning Filip nam zijn ontslag aan."],
+["Buitenland","In welke Chinese provincie was de aardbeving?",["Gansu","Sichuan","Tibet","Hongkong"],0,"De aardbeving was in Gansu, zo'n 140 km van de stad Lanzhou. Er vielen zeker 61 doden."],
+["Buitenland","Wat maakte het reddingswerk na de aardbeving in China extra moeilijk?",["Hitte van 40 graden","Vrieskou en geblokkeerde wegen","Een tsunami","Een vulkaanuitbarsting"],1,"Het was ongeveer -3 graden en veel wegen waren geblokkeerd door aardverschuivingen."],
+["Economie","Hoe lang duurde de wereldwijde storing bij WhatsApp, Instagram en Facebook ongeveer?",["10 minuten","Bijna 4 uur","2 dagen","Een week"],1,"Van ongeveer 04.50 tot 08.30 uur werkten de apps niet goed. De oorzaak is nog onbekend."],
+["Binnenland","Waarover ging de Thorbeckelezing van Femke Halsema?",["Het vrije woord (vrijheid van meningsuiting)","Woningbouw","Het klimaat","Voetbal"],0,"Halsema sprak in Den Haag over het vrije woord en hoe je dat beschermt."],
+["Economie","Wie maakte het ontwerp van de nieuwe eurobiljetten bekend?",["De ECB (Europese Centrale Bank)","De Nederlandsche Bank","De koning","De Europese voetbalbond"],0,"De Europese Centrale Bank maakte het ontwerp bekend. EU-inwoners mochten meekiezen."],
 ["Binnenland","Wat is er nieuw in de dienstregeling van de NS die op 14 december begon?",["Alle treinlijnen hebben nu een nummer","Treinen rijden nu 24 uur per dag","Er is geen eerste klas meer","Je kunt alleen nog met je telefoon inchecken"],0,"De nieuwe dienstregeling heeft extra treinen, en alle treinlijnen hebben vanaf nu een nummer."],
 ["Binnenland","Vanaf welk station kun je sinds deze week óók rechtstreeks met de trein naar Parijs?",["Groningen","Haarlem","Maastricht","Zwolle"],1,"De trein naar Parijs stopt nu in Amsterdam, Haarlem, Den Haag, Rotterdam, Lage Zwaluwe en Roosendaal."],
 ["Binnenland","Welke spoorlijn ging na 87 jaar weer open?",["Coevorden – Bad Bentheim","Groningen – Bremen","Venlo – Keulen","Arnhem – Emmerich"],0,"De lijn tussen Coevorden (Nederland) en Bad Bentheim (Duitsland) heropende na 87 jaar. De Duitse politie onderzoekt sabotage aan die nieuwe verbinding."],
@@ -111,12 +123,14 @@ const Q=[
 ];
 const DAY="maandag 14 december";
 const NEWS=[
-["Binnenland","Nieuwe dienstregeling NS","Er rijden meer treinen en elke treinlijn heeft nu een nummer. Je kunt ook vanuit Haarlem en Roosendaal direct naar Parijs."],
-["Politiek","Twee kerncentrales in Zeeland","Het kabinet van premier Jetten wil twee grote kerncentrales bouwen in Terneuzen."],
-["Binnenland","Raalte weer stroom","Na ruim 40 uur zonder stroom door een kapot spanningsstation hebben alle huizen weer stroom."],
-["Buitenland","België zonder regering","De Belgische regering is gevallen omdat de partijen het niet eens werden over de begroting."],
-["Buitenland","Explosie in Servië","Een munitiefabriek ontplofte en verwoestte het dorp Barič. Er zijn veel slachtoffers."],
-["Economie","Storing WhatsApp","WhatsApp, Instagram en Facebook lagen wereldwijd plat. Ook DigiD werkte niet."]
+["Binnenland","Dode bij steekpartij op mbo-school in Dordrecht","Bij een steekpartij op het Da Vinci College in Dordrecht is iemand om het leven gekomen.",["Waar: Da Vinci College, een mbo-school in Dordrecht","Wanneer: maandag 14 december","Hoe: er werd iemand neergestoken (met een mes); één persoon overleed","Verdachte: de politie heeft één verdachte aangehouden","Ook ter plekke: de DSI (Dienst Speciale Interventies, speciale eenheid van de politie)","Nog onbekend: wat er precies gebeurde en waarom"]],
+["Buitenland","Explosie in munitiefabriek in Servië","Een munitiefabriek ontplofte in het dorp Barič, vlak bij Belgrado. Het hele dorp werd geëvacueerd.",["Fabriek: Prva Iskra, in Barič (bij Obrenovac), ten zuidwesten van hoofdstad Belgrado","Wat: meer dan tien explosies binnen 15 minuten, daarna brand","Doden: eerst 11, later opgelopen tot 14 (onder wie een brandweerman)","Gewonden: ongeveer 1700, van wie 41 kinderen in het ziekenhuis","Evacuatie: alle ruim 6000 inwoners van Barič moesten weg","Rouw: de premier riep drie dagen nationale rouw uit","Oorzaak: nog onbekend; sabotage wordt niet uitgesloten","Mogelijk maakte de fabriek munitie voor Oekraïne"]],
+["Buitenland","Belgische regering gevallen","De Belgische regering van premier De Wever is gevallen omdat de partijen het niet eens werden over de begroting.",["Wie: premier Bart De Wever (partij N-VA)","Coalitie: vijf partijen","Waarom: ze moesten minstens 10 miljard euro bezuinigen; Vooruit wilde rijken meer belasting laten betalen, MR stemde tegen het voorstel","Wanneer: koning Filip nam zaterdag 12 december het ontslag aan","Hoe nu verder: de regering doet alleen nog het dagelijkse werk; waarschijnlijk komen er nieuwe verkiezingen"]],
+["Buitenland","Aardbeving in China","Bij een aardbeving in de Chinese provincie Gansu zijn zeker 61 mensen omgekomen.",["Waar: provincie Gansu, ongeveer 140 km van de stad Lanzhou","Wanneer: om 05.13 uur 's ochtends (Chinese tijd)","Kracht: 5,8 volgens Chinese media (5,4 volgens de Amerikanen)","Slachtoffers: zeker 61 doden en 121 gewonden; tientallen mensen zitten vast onder puin","Schade: ruim 6380 huizen beschadigd","Moeilijk: het is ongeveer -3 graden en wegen zijn geblokkeerd","President Xi Jinping (op de G20 in Miami) gaf opdracht voor een grote reddingsactie"]],
+["Economie","Storing WhatsApp, Instagram en Facebook","De apps van Meta werkten urenlang niet goed, over de hele wereld.",["Wanneer: maandag 14 december, van ongeveer 04.50 tot 08.30 uur","Hoe lang: bijna 4 uur","Wat: berichten kwamen niet aan, foto's laadden niet","Oorzaak: nog niet bekend","Meta bood excuses aan","Diezelfde dag: storing bij DigiD, mensen konden niet inloggen"]],
+["Binnenland","Halsema en nieuwe eurobiljetten","Burgemeester Halsema hield de Thorbeckelezing en de ECB liet het ontwerp van nieuwe eurobiljetten zien.",["Femke Halsema is burgemeester van Amsterdam","Thorbeckelezing: jaarlijkse lezing in Den Haag","Onderwerp: het vrije woord (vrijheid van meningsuiting) en hoe je dat beschermt","Eurobiljetten: de ECB (Europese Centrale Bank) maakte het nieuwe ontwerp bekend","Inwoners van de EU mochten meekiezen; er waren tien ontwerpers, onder wie een Nederlander"]],
+["Binnenland","Nieuwe dienstregeling NS","Sinds zondag 13 december rijden er meer treinen en heeft elke treinlijn een nummer.",["Nieuw: alle treinlijnen hebben een nummer","Meer treinen op het spoor","Naar Parijs: direct vanaf Amsterdam, Haarlem, Den Haag, Rotterdam, Lage Zwaluwe en Roosendaal","Spoorlijn Coevorden – Bad Bentheim weer open na 87 jaar","De Duitse politie onderzoekt sabotage aan die nieuwe verbinding"]],
+["Politiek","Twee kerncentrales in Terneuzen","Het kabinet heeft besloten: er komen twee grote kerncentrales in Terneuzen, Zeeland.",["Wie besloot: de ministerraad (het kabinet van premier Rob Jetten)","Waar: Terneuzen, provincie Zeeland","Hoeveel: twee grote kerncentrales","Er zijn nog veel praktische vragen over de bouw"]]
 ];
 const CATS=["Alles",...new Set(Q.map(q=>q[0]))];
 const ROUND=10,KEY="nieuwsquiz";
@@ -136,8 +150,8 @@ app.innerHTML=`<span class="tag">${Q.length} vragen over deze week</span>
 <p>Korte rondes van ${ROUND} vragen. Je ziet meteen of je het goed hebt, met één zin uitleg.</p>
 <div class="cats">${CATS.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
 <button class="go" id="start">Start ronde</button>
-<h3 class="nh">Het nieuws van ${esc(DAY)} in 1 minuut</h3>
-<div class="news">${NEWS.map(n=>`<div class="ni"><span class="tag">${esc(n[0])}</span><b>${esc(n[1])}</b><p>${esc(n[2])}</p></div>`).join("")}</div>
+<h3 class="nh">Het nieuws van ${esc(DAY)} in 1 minuut</h3><p style="color:var(--soft);margin:-4px 0 10px">Tik op “Alle feiten”: wie, wat, waar, wanneer, hoe en waarom. Daar gaan de toetsvragen over.</p>
+<div class="news">${NEWS.map(n=>`<div class="ni"><span class="tag">${esc(n[0])}</span><b>${esc(n[1])}</b><p>${esc(n[2])}</p>${n[3]?`<details><summary>Alle feiten</summary><ul>${n[3].map(f=>`<li>${esc(f)}</li>`).join("")}</ul></details>`:""}</div>`).join("")}</div>
 ${n?`<button class="go alt" id="fix">Oefen je ${n} foute vraag${n>1?"en":""}</button>`:""}
 <div class="tips"><b>Slim oefenen:</b> doe elke dag één ronde van 2 minuten in plaats van alles op één avond. Fout? Die vraag komt vanzelf terug in “Oefen je foute vragen”. Kijk daarnaast het 18-uurjournaal of het Jeugdjournaal: dan herken je de vragen.</div>`;
 app.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;home()});
