@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avi Lab</title>
+<meta name="claude:search" content="A playful daily learning app for a groep 7 pupil: short missions with maths, Dutch reading comprehension, d/t spelling and guided writing, plus a serial story and a reading timer. A cartoon cat tutor gives hints and kind writing tips, points never go down, and progress shows in a logbook. Bright violet, pink and lime, like a phone video editor timeline.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#5b21f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Avi Lab">
+<meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for a creative 10-year-old: bright, playful, never schooly
+   IDEA a phone video editor: today's mission is a timeline of clips she "renders" one by one
+   PICTURE the filmstrip timeline of today's four clips, filling as she finishes them
+   COLOUR white ground, electric violet field, bubblegum pink, lime accent; night is deep grape
+   TYPE Rubik 800 display + Nunito text
+   LAYOUT one column app up to 760px; violet header band, timeline first, bottom tab bar on every width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#150b2b);--ink:light-dark(#1a0b3d,#f6f0ff);--soft:light-dark(#f4eeff,#22123f);--line:light-dark(#e2d6ff,#3d2870);--vio:#5b21f0;--vio2:light-dark(#5b21f0,#a47dff);--pink:#ff3d9a;--lime:#c6ff3d;--mute:light-dark(#5b4d7a,#bfb0e0);--ok:light-dark(#08803f,#5ae898);--bad:light-dark(#cc1f4b,#ff86a3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.mq,.art h2,.big,.lvl,.clock{font-family:Rubik,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+.top{background:var(--vio);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.toprow{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{width:52px;height:52px;color:var(--pink);flex:none}
+.brand h1{margin:0;font-size:clamp(32px,6vw,42px);font-weight:800}
+.brand h1 span{color:var(--lime)}
+.brand p{margin:2px 0 0;font-size:15px;opacity:.9}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.chip b{font-family:Rubik;font-size:19px;color:var(--lime);margin-right:5px}
+main{padding-block:22px}
+h2{font-size:30px;margin:4px 0 6px;font-weight:800}
+h3{font-size:21px;margin:30px 0 10px;font-weight:700}
+.lead{margin:0 0 16px;color:var(--mute)}
+.strip{position:relative;display:grid;grid-template-columns:1fr 1.3fr 1.1fr 1.3fr 1.3fr .8fr;gap:6px;background:#140a26;border-radius:16px;padding:22px 10px}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,transparent 0 9px,#3b2a5c 9px 19px)}
+.strip::before{top:6px}.strip::after{bottom:6px}
+.clip{border-radius:10px;min-height:112px;padding:10px 9px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;color:#fff;font-size:13px;font-weight:800;opacity:.45;border:2px dashed rgba(255,255,255,.5)}
+.clip.warm{background:#00a3c4}.clip.read{background:var(--pink)}.clip.math{background:#7c4dff}.clip.club{background:#ff7a00}.clip.write{background:#14a37f}
+.clip.fin{background:var(--lime);color:#1a0b3d}
+.clip.done{opacity:1;border-style:solid;border-color:transparent}
+.clip.now{opacity:1;border:2px solid #fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.clip .t{font-family:Rubik;font-size:16px;line-height:1.1}
+.clip .p{height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.clip .p i{display:block;height:100%;background:#fff}
+.clip.fin .p{background:rgba(26,11,61,.2)}.clip.fin .p i{background:#1a0b3d}
+.big{display:block;width:100%;margin-top:14px;border:0;border-radius:16px;background:var(--pink);color:#fff;font-size:24px;font-weight:800;padding:18px;box-shadow:0 5px 0 #b3006a}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b3006a}
+.big small{display:block;font:700 15px Nunito;opacity:.9;margin-top:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.rule{margin:12px 0 0;font-size:15px;color:var(--mute);font-weight:700}
+.cards{display:grid;gap:10px;margin-top:16px}
+.card{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--soft)}
+.card b{font-family:Rubik;font-size:19px;display:block}
+.card span{font-size:15px;color:var(--mute);font-weight:700}
+.card.save{border-color:var(--pink)}
+.card.redo{border-color:var(--vio2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.tile{border:2px solid var(--line);background:var(--soft);border-radius:14px;padding:14px;text-align:left;font-weight:800;min-height:72px}
+.tile small{display:block;font-weight:600;color:var(--mute);font-size:14px}
+.tile:hover{border-color:var(--vio2)}
+.back{border:0;background:none;color:var(--vio2);font-weight:800;padding:8px 0;font-size:16px}
+.art{border-radius:20px;overflow:hidden;border:2px solid var(--line)}
+.art header{background:var(--pink);color:#fff;padding:20px 20px 18px}
+.art.story header{background:#ff7a00}
+.art .kick{font-weight:800;font-size:15px;opacity:.95}
+.art h2{font-size:clamp(28px,6vw,38px);margin:6px 0 0}
+.art .body{padding:6px 20px 10px;font-size:18px;line-height:1.7}
+.w{border:0;background:none;padding:0 1px;font:inherit;color:inherit;border-bottom:2px dotted var(--pink);cursor:help}
+.w.on{background:var(--lime);color:#1a0b3d;border-radius:4px}
+.wordbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:0 12px 12px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-weight:700;min-height:46px}
+.wordbar span{color:light-dark(#c6ff3d,#5b21f0)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 16px}
+.btn{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-weight:800;font-size:15px;min-height:44px}
+.btn.pri{background:var(--vio);color:#fff;border-color:var(--vio)}
+.btn.pix{border-color:var(--pink);color:var(--pink)}
+.qcard,.mcard{border:2px solid var(--line);border-radius:20px;padding:20px;margin-top:16px;background:var(--soft)}
+.dots{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.dots i{width:26px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.d{background:var(--vio2)}
+.dots i.c{background:var(--pink)}
+.qt{font-weight:800;font-size:19px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-weight:700;min-height:48px}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);opacity:.6;text-decoration:line-through}
+.fb{min-height:1.5em;font-weight:800;margin:12px 0 6px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.hint{background:var(--bg);border-left:4px solid var(--lime);border-radius:8px;padding:10px 14px;margin:8px 0;font-weight:600}
+.kick2{font-weight:800;color:var(--vio2);font-size:15px;margin:0}
+.mq{font-size:clamp(28px,7vw,40px);font-weight:800;margin:8px 0 16px}
+.mq.story{font-family:Nunito;font-size:21px;letter-spacing:0;line-height:1.45}
+form.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+form.ans input{font-size:26px;font-weight:800;width:9ch;flex:1 1 8ch;max-width:220px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.unit{font-weight:800;font-size:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.serial{border-radius:20px;overflow:hidden;border:2px solid var(--line)}
+.serial header{background:#ff7a00;color:#fff;padding:20px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.serial header svg{width:72px;height:72px;color:#1a0b3d}
+.serial h3{margin:0;font-size:30px;font-weight:800}
+.serial p{margin:4px 0 0;font-weight:700}
+.serial .in{padding:16px 20px 20px;background:var(--soft)}
+.chs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chs button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px}
+.chs button.r{background:#ff7a00;border-color:#ff7a00;color:#fff}
+.timer{border:2px solid var(--line);border-radius:20px;padding:20px;margin-top:14px;background:var(--soft)}
+.clock{font-size:64px;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}
+.tbar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:#ff7a00;border-radius:7px;transition:width 1s linear}
+.tform{display:grid;gap:8px;margin-top:12px}
+.tform input{font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.books{display:grid;gap:10px}
+.book{display:grid;grid-template-columns:56px 1fr;gap:14px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--soft)}
+.cover{width:56px;height:74px;border-radius:6px;display:grid;place-items:end start;padding:5px;color:#fff;font:800 11px/1.1 Rubik}
+.book b{display:block;font-size:17px}
+.book .meta{font-size:14px;color:var(--mute);font-weight:700}
+.book p{margin:4px 0 0;font-size:15px}
+.statrow{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-weight:700;font-size:15px}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--vio2);border-radius:7px}
+.cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.cal i{aspect-ratio:1;border-radius:5px;background:var(--line)}
+.cal i.on{background:var(--pink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:8px}
+.fig2{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+.fig2 b{font-family:Rubik;font-size:30px;display:block}
+.fig2 span{font-size:14px;font-weight:700;color:var(--mute)}
+.lvl{font-size:44px;font-weight:800;margin:0}
+.logs{display:grid;gap:8px}
+.logday{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+.logday b{display:block;font-size:17px}
+.logday b::first-letter{text-transform:uppercase}
+.lt{display:block;font-size:15px;color:var(--mute);font-weight:700}
+.badge{display:inline-block;background:var(--lime);color:#1a0b3d;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;margin:4px 0}
+.lp{font-family:Rubik;font-size:26px;font-weight:800;color:var(--vio2);white-space:nowrap}
+.wcard{border-radius:20px;overflow:hidden;border:2px solid var(--line)}
+.wcard header{background:#14a37f;color:#fff;padding:20px}
+.wcard .kick{font-weight:800;font-size:15px}
+.wcard h2{color:#fff;font-size:clamp(24px,5vw,32px);margin:6px 0 4px}
+.wen{margin:0;font-weight:700;opacity:.95}
+.win{padding:16px 20px 20px;background:var(--soft)}
+.lbl{margin:0 0 6px;font-weight:800;font-size:14px;color:var(--mute)}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bank button{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px}
+textarea{width:100%;font:17px/1.6 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.meter{margin:6px 0;font-weight:800}
+.chk{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;font-weight:700;font-size:15px}
+.chk li{display:flex;gap:8px;align-items:center;color:var(--mute)}
+.chk li::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.chk li.on{color:var(--ink)}
+.chk li.on::before{background:var(--lime);border-color:var(--lime)}
+.fbk{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.fbk b{display:block;font-family:Rubik;font-size:17px;margin-top:8px}
+.fbk ul{margin:4px 0;padding-left:20px}
+.fix{margin:8px 0}
+.fix s{color:var(--bad)}
+.fix ins{color:var(--ok);text-decoration:none;font-weight:800}
+.fix small{display:block;color:var(--mute);font-size:14px}
+details.wl{border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:var(--soft)}
+details.wl summary{font-weight:800;cursor:pointer}
+details.wl p{white-space:pre-wrap;margin:8px 0 0}
+#splash{position:fixed;inset:0;z-index:30;background:#5b21f0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(5vw,16px) max(24px,env(safe-area-inset-bottom,0px))}
+#splash .bigcat{width:clamp(110px,28vw,170px);height:auto;color:#ff3d9a;flex:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){#splash .bigcat{animation:none}}
+#splash h1{font:800 clamp(46px,11vw,76px)/1 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:14px 0 8px}
+#splash h1 span{color:#c6ff3d}
+#splash .tag{font-size:clamp(18px,4.6vw,23px);font-weight:800;margin:0 0 24px;max-width:26ch}
+.joke{background:#fff;color:#1a0b3d;border-radius:20px;padding:18px 20px;max-width:440px;width:100%;box-shadow:0 6px 0 #3a0fb0}
+.joke small{font-weight:800;color:#5b21f0;font-size:14px}
+.joke p{font-size:20px;font-weight:800;margin:6px 0 12px;line-height:1.35}
+.joke .punch{color:#c4006a;font-size:22px}
+.jbtn{border:0;border-radius:12px;background:#ff3d9a;color:#fff;font-weight:800;font-size:17px;padding:10px 18px;min-height:44px}
+#splash .go{margin-top:22px;border:0;border-radius:16px;background:#c6ff3d;color:#1a0b3d;font:800 24px Rubik,system-ui,sans-serif;padding:16px 44px;box-shadow:0 5px 0 #7da11a;min-height:56px}
+#splash .go:active{transform:translateY(3px);box-shadow:0 2px 0 #7da11a}
+.px{display:block;color:#ff3d9a}.px svg{width:100%;height:100%;display:block}
+.brand .px{width:60px;height:60px;flex:none}
+.shh .px{width:44px;height:44px;flex:none}
+#splash .bigcat{display:block;width:clamp(130px,32vw,200px)}
+.ward{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:12px 16px;margin:12px 0 8px}
+.wprev{width:120px;height:136px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.witem{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 6px 8px;text-align:center;font-weight:800;font-size:14px}
+.witem svg{width:60px;height:68px;color:#ff3d9a;display:block;margin:0 auto 2px}
+.witem.on{border-color:#ff3d9a;background:color-mix(in srgb,#ff3d9a 12%,var(--bg))}
+.witem.lock{opacity:.55}.witem.lock svg{filter:grayscale(1)}
+.witem small{display:block;font-weight:700;color:var(--mute);font-size:12px}
+.card.prize{border-color:#ffc928}
+.niv{color:var(--mute);font-size:12px;font-weight:800}
+details.parent{margin-top:20px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px}
+details.parent summary{font-weight:800;cursor:pointer}
+details.parent input{font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);flex:1 1 140px}
+.prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700}
+.prow span{flex:1 1 180px}
+#uitleg{position:fixed;inset:0;z-index:25;background:rgba(10,4,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.ub{background:var(--bg);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));max-height:88svh;overflow:auto}
+.uh{display:flex;gap:12px;align-items:center}.uh .px{width:56px;height:64px;flex:none}
+.uh small{display:block;font-weight:800;color:var(--vio2);font-size:14px}.uh b{font-family:Rubik,system-ui,sans-serif;font-size:24px;line-height:1.15}
+#us{padding-left:22px;margin:12px 0;display:grid;gap:8px;font-size:17px}
+.uex{background:var(--soft);border-left:5px solid var(--lime);border-radius:10px;padding:10px 14px;font:700 19px/1.5 Rubik,system-ui,sans-serif;white-space:pre}
+.uex small{display:block;font:800 13px Nunito,system-ui,sans-serif;color:var(--mute)}
+#uok{width:100%;font-size:19px;margin-top:6px}
+@media(max-width:560px){.ward{grid-template-columns:90px minmax(0,1fr)}.wprev{width:90px;height:102px}}
+.modes{display:flex;gap:4px;margin-bottom:14px;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%}
+.mode{border:0;background:none;border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;color:var(--mute)}
+.mode.on{background:#14a37f;color:#fff}
+.sents{margin:0 0 12px;padding-left:24px;display:grid;gap:6px;font-size:17px}
+.sents li::marker{font-weight:800;color:#14a37f}
+.tk{display:inline-block;background:#14a37f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:2px}
+.starters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.starters button{border:2px dashed #14a37f;background:var(--bg);border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px}
+textarea:disabled{opacity:.55}
+.fixc{background:var(--bg);border:3px solid var(--pink);border-radius:16px;padding:16px;margin-top:12px}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px;color:var(--mute)}
+.tchip{background:var(--pink);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.fsent{font-size:19px;line-height:1.6;margin:10px 0}
+mark{background:var(--lime);color:#1a0b3d;border-radius:4px;padding:0 3px}
+.fq{font-weight:800;margin:8px 0}
+.fxrow{display:flex;gap:8px;flex-wrap:wrap}
+.fxrow input{font-size:20px;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);flex:1 1 180px}
+.tray{min-height:54px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tile2{border:2px solid var(--vio2);background:var(--soft);border-radius:10px;padding:8px 12px;font-weight:800;font-size:17px}
+.tray .tile2{background:var(--vio);color:#fff;border-color:var(--vio)}
+.note{font-size:14px;color:var(--mute);margin-top:24px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+.tabs button{border:0;background:none;padding:8px 2px;border-radius:12px;font-weight:800;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--vio2);background:var(--soft)}
+#sheet{position:fixed;inset:0;z-index:9;background:rgba(10,4,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:85svh;display:flex;flex-direction:column}
+.shh{display:flex;align-items:center;gap:10px}
+.shh svg{width:40px;height:40px;color:var(--pink)}
+.shh b{font-family:Rubik;font-size:22px;flex:1}
+.log{overflow:auto;flex:1;margin:12px 0;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;font-size:16px}
+.msg.me{align-self:flex-end;background:var(--vio);color:#fff}
+.msg.px{align-self:flex-start;background:var(--soft);border:2px solid var(--line)}
+.ctx{font-size:14px;color:var(--mute);font-weight:700;margin:6px 0 0}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.quick button{border:2px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:#1a0b3d;font-weight:800;padding:12px 20px;border-radius:999px;z-index:8;max-width:90vw;text-align:center}
+.gen{display:flex;gap:8px;flex-wrap:wrap}
+.gen input{flex:1 1 180px;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.done{text-align:center;padding:26px 10px;border-radius:20px;background:var(--lime);color:#1a0b3d;margin-top:14px}
+.done h2{font-size:34px;margin:0}
+@media(max-width:560px){.strip{grid-template-columns:1fr 1fr}.clip.fin{min-height:92px}.clip{min-height:92px}.statrow{grid-template-columns:minmax(0,7.5em) 1fr auto}.clock{font-size:52px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cat" viewBox="0 0 64 64"><path d="M9 27 L13 5 L28 18 H36 L51 5 L55 27 C59 47 47 59 32 59 C17 59 5 47 9 27Z" fill="currentColor"/><path d="M17 34 Q23 27 29 34 Q23 40 17 34Z M35 34 Q41 27 47 34 Q41 40 35 34Z" fill="#c6ff3d"/><rect x="22" y="29.5" width="2.2" height="9" rx="1.1" fill="#1a0b3d"/><rect x="40" y="29.5" width="2.2" height="9" rx="1.1" fill="#1a0b3d"/><path d="M29 44 h6 l-3 3.4z" fill="#1a0b3d"/></symbol>
+</defs></svg>
+
+<div id="splash" role="dialog" aria-label="Welkom bij Avi Lab">
+  <span class="bigcat px" data-pixel></span>
+  <h1>Avi <span>Lab</span></h1>
+  <p class="tag">Teaching Avi to be even more awesome</p>
+  <div class="joke">
+    <small>Dad joke of the day</small>
+    <p id="jq"></p>
+    <p id="ja" class="punch" hidden></p>
+    <button class="jbtn" id="jshow">Tell me!</button>
+  </div>
+  <button class="go" id="letsgo">Let's go!</button>
+</div>
+
+<header class="top band">
+  <div class="wrap toprow">
+    <div class="brand"><span class="px" data-pixel></span><div><h1>Avi <span>Lab</span></h1><p>Jouw dagelijkse missie. Jij bent de regisseur.</p></div></div>
+    <div class="chips"><span class="chip"><b id="streak">0</b>dagen op rij</span><span class="chip"><b id="pts">0</b>punten</span></div>
+  </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+<section id="v-home">
+  <h2>Missie van vandaag</h2>
+  <p class="lead" id="hmsg"></p>
+  <div class="strip" id="strip"></div>
+  <button class="big" id="go"></button>
+  <p class="rule">Punten gaan er nooit af. Fout? Dan komt de vraag in je herkansingen, en verdien je de punten later terug.</p>
+  <div class="cards" id="hcards"></div>
+  <div id="donebox"></div>
+  <h3>Vrij oefenen: rekenen en spelling</h3>
+  <div class="grid" id="topics"></div>
+  <h3>Vrij oefenen: lezen</h3>
+  <div class="grid" id="library"></div>
+  <div id="genbox" hidden>
+    <h3>Pixel schrijft een nieuwe tekst</h3>
+    <p class="lead">Kies een onderwerp. Pixel maakt er een tekst met vragen over, op groep 7-niveau.</p>
+    <div class="gen"><input id="gentopic" placeholder="Bijv. katten, TikTok, make-up, films maken" maxlength="60"><button class="btn pri" id="genbtn">Maak tekst</button></div>
+    <p class="fb" id="genmsg"></p>
+  </div>
+</section>
+
+<section id="v-read" hidden>
+  <button class="back" data-home>← Terug</button>
+  <article class="art" id="art">
+    <header><div class="kick" id="rkick"></div><h2 id="rtitle"></h2></header>
+    <div class="body" id="rbody"></div>
+    <div class="tools"><button class="btn" id="ruit">Uitleg</button><button class="btn" id="speak" hidden>Lees voor</button><button class="btn pix" data-ask hidden>Vraag Pixel</button></div>
+    <div class="wordbar" id="wordbar"></div>
+  </article>
+  <div class="qcard">
+    <div class="dots" id="rdots"></div>
+    <p class="qt" id="rq"></p>
+    <div class="opts" id="ropts"></div>
+    <p class="fb" id="rfb"></p>
+    <div id="rhint"></div>
+    <div class="row"><button class="btn" id="rhen">Help in English</button><button class="btn pix" data-ask hidden>Vraag Pixel</button><button class="btn pri" id="rnext" hidden>Volgende</button></div>
+  </div>
+</section>
+
+<section id="v-math" hidden>
+  <button class="back" data-home>← Terug</button>
+  <div class="mcard" id="mcard">
+    <div class="dots" id="mdots"></div>
+    <p class="kick2" id="mtopic"></p>
+    <p class="mq" id="mq"></p>
+    <form class="ans" id="mform"><input id="ma" inputmode="decimal" autocomplete="off" aria-label="Jouw antwoord"><span class="unit" id="munit"></span><button class="btn pri">Check</button></form>
+    <p class="fb" id="mfb"></p>
+    <div id="mhint"></div>
+    <div class="row"><button class="btn" id="muit">Uitleg</button><button class="btn" id="mhen">Hint in English</button><button class="btn" id="mhnl">Hint in het Nederlands</button><button class="btn pix" data-ask hidden>Vraag Pixel</button><button class="btn pri" id="mnext" hidden>Volgende</button></div>
+  </div>
+</section>
+
+<section id="v-write" hidden>
+  <div class="wcard">
+    <header><div class="kick">Schrijfopdracht</div><h2 id="wprompt"></h2><p id="wen" class="wen"></p></header>
+    <div class="win">
+      <div class="modes"><button class="mode" data-m="zin">Zin voor zin</button><button class="mode" data-m="vrij">Vrij schrijven</button></div>
+      <p class="lbl">Woorden die je kunt gebruiken (tik erop):</p>
+      <div class="bank" id="wbank"></div>
+      <div id="wzin">
+        <ol class="sents" id="sents"></ol>
+        <div id="zcur">
+          <p class="lbl" id="zlbl"></p>
+          <div class="starters" id="starters"></div>
+          <textarea id="zin" rows="2" placeholder="Schrijf één zin. Weet je een woord niet? Schrijf het dan in het Engels." aria-label="Jouw zin"></textarea>
+          <div class="row"><button class="btn pri" id="zcheck">Check mijn zin</button></div>
+        </div>
+      </div>
+      <div id="wvrij" hidden>
+        <textarea id="wtext" rows="8" placeholder="Schrijf hier je tekst. Weet je een Nederlands woord niet? Schrijf dan gewoon het Engelse woord." aria-label="Jouw tekst"></textarea>
+        <div class="tbar" style="margin-top:8px"><i id="wbar" style="background:#14a37f;transition:width .3s"></i></div>
+        <p class="meter" id="wmeter"></p>
+        <ul class="chk"><li id="c3">Je gebruikt een signaalwoord (want, omdat, daarna)</li></ul>
+        <div class="row"><button class="btn pri" id="wsend">Klaar, nakijken!</button></div>
+      </div>
+      <p class="fb" id="wmsg"></p>
+      <div id="wtops"></div>
+      <div id="fixbox"></div>
+      <div id="wfb"></div>
+      <div class="row"><button class="btn pix" data-ask hidden>Vraag Pixel om hulp</button><button class="btn" id="wother">Andere opdracht</button></div>
+    </div>
+  </div>
+  <h3>Mijn schrijfsels</h3>
+  <div id="wlist"></div>
+</section>
+
+<section id="v-books" hidden>
+  <h2>Leesclub</h2>
+  <p class="lead">Kies wat je vandaag leest: een hoofdstuk van het verhaal, of tien minuten in je eigen boek. Allebei tellen voor je missie.</p>
+  <div class="serial">
+    <header><svg><use href="#cat"/></svg><div><h3>Het Kattenoog</h3><p>Noor krijgt een oude telefoon met een app die tien seconden in de toekomst filmt. Maar hij werkt maar zeven keer.</p></div></header>
+    <div class="in"><button class="btn pri" id="nextch"></button><p class="fb" id="chmsg"></p><div class="chs" id="chs"></div></div>
+  </div>
+  <div class="timer">
+    <h3 style="margin:0">Mijn eigen boek</h3>
+    <p class="lead" style="margin:4px 0 0">Pak een boek, strip of tijdschrift. Start de klok en lees tot hij afloopt.</p>
+    <p class="clock" id="clock">10:00</p>
+    <div class="tbar"><i id="tbar"></i></div>
+    <div class="row"><button class="btn pri" id="tstart">Start</button><button class="btn" id="treset">Opnieuw</button></div>
+    <form class="tform" id="tform" hidden><b>Klaar! Wat las je?</b><input id="ttitle" placeholder="Titel van je boek" maxlength="80" required><input id="tsum" placeholder="Wat gebeurde er? Eén zin is genoeg." maxlength="200"><button class="btn pri">Opslaan (+25 punten)</button></form>
+  </div>
+  <h3>Leestips</h3>
+  <p class="lead">Strips, tijdschriften en dagboekboeken tellen allemaal als lezen.</p>
+  <div class="books" id="books"></div>
+</section>
+
+<section id="v-stats" hidden>
+  <h2>Jouw voortgang</h2>
+  <div class="ward"><div class="wprev px" data-pixel></div><div><h3 style="margin:0 0 4px">Pixel's kledingkast</h3><p class="lead" id="wardlead" style="margin:0"></p></div></div>
+  <div class="wgrid" id="wgrid"></div>
+  <h3>Prijzen</h3>
+  <div class="cards" id="prizes" style="margin:0 0 22px"></div>
+  <p class="lvl" id="lvl"></p>
+  <div class="bar" style="height:18px;margin:6px 0 4px"><i id="lvlbar"></i></div>
+  <p class="lead" id="lvlnext"></p>
+  <div class="figs" id="figs"></div>
+  <h3>Mijn logboek</h3>
+  <p class="lead" id="logsum">Wat je elke dag hebt gedaan.</p>
+  <div class="logs" id="logbook"></div>
+  <h3>Waar je op oefent</h3>
+  <p class="lead" id="mistlead"></p>
+  <div id="mistrows"></div>
+  <h3>Laatste 14 dagen</h3>
+  <div class="cal" id="cal"></div>
+  <h3>Goed in één keer</h3>
+  <div id="statrows"></div>
+  <p class="note">For grown-ups: when you are logged in to Claude, progress is saved in the cloud and follows her between your laptops; on the public link (her phone) it stays on that device. The bars show first-try answers, which is the best sign of what's sinking in. Points never go down; missed questions wait in the re-do pile. "Waar je op oefent" shows which writing mistakes she found and fixed this week; when d/t comes up, sentences from her own writing are added to the warm-up.</p>
+  <p class="note" id="sync">Cloud: verbinden…</p>
+  <details class="parent"><summary>Voor ouders</summary>
+    <div id="plock"><p class="lead" id="pinlead"></p><div class="row"><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Ouder-code"><button class="btn pri" id="pinok">OK</button></div><p class="fb" id="pinmsg"></p></div>
+    <div id="pbody" hidden>
+      <p class="lead">Add a prize. Avi earns it with points from now on; points never go down, so nothing is ever taken away.</p>
+      <form class="row" id="pform"><input id="pname" placeholder="Bijv. bioscoop met papa" maxlength="60" required aria-label="Prijs"><input id="pcost" type="number" min="10" step="10" value="500" aria-label="Punten nodig"><button class="btn pri">Toevoegen</button></form>
+      <div id="plist"></div>
+      <div class="row"><button class="btn" id="plockbtn">Vergrendel</button><button class="btn" id="reset">Begin opnieuw (alles wissen)</button></div>
+      <p class="fb" id="resetmsg"></p>
+    </div>
+  </details>
+</section>
+
+</div></main>
+
+<nav class="tabs" aria-label="Menu">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Missie</button>
+  <button data-v="math"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h5M7.5 4.5v5M14 7h5M5 17h5M14 15l5 4M19 15l-5 4"/></svg>Rekenen</button>
+  <button data-v="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Schrijven</button>
+  <button data-v="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>Leesclub</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>Voortgang</button>
+</nav>
+
+<div id="sheet" hidden>
+  <div class="sh" role="dialog" aria-label="Vraag Pixel">
+    <div class="shh"><span class="px" data-pixel></span><b>Pixel</b><button class="btn" id="shclose">Sluiten</button></div>
+    <p class="ctx" id="shctx"></p>
+    <div class="log" id="log"></div>
+    <div class="quick" id="quick"><button>I don't get it</button><button>Explain in English</button><button>What does this word mean?</button><button>Give me a hint</button></div>
+    <form class="ask" id="askform"><input id="askin" placeholder="Typ je vraag, English of Nederlands" maxlength="400"><button class="btn pri">Stuur</button></form>
+  </div>
+</div>
+<div id="uitleg" hidden><div class="ub" role="dialog" aria-label="Uitleg"><div class="uh"><span class="px" data-pixel></span><div><small>Uitleg van Pixel</small><b id="ut"></b></div></div><ol id="us"></ol><div class="uex" id="uex"></div><p class="hint" id="uj"></p><button class="btn pri" id="uok">Snap ik!</button></div></div>
+<div id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+const fa=x=>typeof x==='string'?x:fmt(x);
+const eur=n=>'€'+(Math.round(n*100)/100).toFixed(2).replace('.',',');
+
+const TEXTS=[
+{id:'katseye',kick:'Muziek',title:'Katseye: zes meiden, één groep',
+body:`Katseye is een meidengroep die over de hele wereld bekend is. Maar een paar jaar geleden bestond de groep nog helemaal niet. Hoe kan dat?
+
+In 2023 zochten twee grote muziekbedrijven nieuwe sterren: HYBE uit Zuid-Korea en Geffen uit Amerika. Duizenden meiden deden auditie. De beste twintig mochten meedoen aan een talentenshow, Dream Academy. Maandenlang oefenden ze zingen en dansen. Na elke ronde moesten er meiden naar huis.
+
+Uiteindelijk bleven er zes over. Ze komen uit verschillende landen, zoals de Verenigde Staten, de Filipijnen, Zwitserland en Zuid-Korea. Daarom noemen ze Katseye een wereldwijde groep. In juni 2024 kwam hun eerste nummer uit. Het heette, heel toepasselijk, Debut.
+
+Daarna ging het snel. Hun dansjes gingen viraal op TikTok, en later werd de groep zelfs genomineerd voor een Grammy, de belangrijkste muziekprijs van Amerika. Toch zeggen de meiden zelf dat het niet vanzelf ging. Zonder al dat oefenen was het nooit gelukt.`,
+words:[['meidengroep','girl group'],['bestond','existed'],['muziekbedrijven','music companies'],['auditie','audition'],['talentenshow','talent show'],['oefenden','practised'],['Uiteindelijk','in the end'],['verschillende','different'],['wereldwijde','worldwide, global'],['toepasselijk','fitting, just right'],['genomineerd','nominated'],['vanzelf','by itself, without effort']],
+qs:[
+{q:'Hoe is Katseye ontstaan?',o:['Via een talentenshow van twee muziekbedrijven','Ze waren vriendinnen van school','Ze werden ontdekt op TikTok','Ze wonnen eerst een Grammy'],c:0,en:'Look at the second paragraph. Who was looking for new stars, and how did they choose them?'},
+{q:'"Daarom noemen ze Katseye een wereldwijde groep." Waarom noemen ze het zo?',o:['De meiden komen uit verschillende landen.','Ze zijn elke dag op tv.','Ze zingen in alle talen.','Ze reizen heel veel.'],c:0,en:'"Daarom" means "that is why". The reason is in the sentence just before it.'},
+{q:'Wat betekent "toepasselijk" in deze tekst?',o:['Het past precies bij de situatie.','Het is heel grappig.','Het is een beetje verdrietig.','Het is onduidelijk.'],c:0,en:'Their very FIRST song was called "Debut", which means a first appearance. Why is that a good name?'},
+{q:'Wat wil de schrijver aan het eind duidelijk maken?',o:['Succes komt door hard oefenen.','Je moet op TikTok staan om beroemd te worden.','Een Grammy is het belangrijkste.','Talentenshows zijn oneerlijk.'],c:0,en:'Read the last two sentences. What do the girls themselves say?'}]},
+{id:'kat',kick:'Dieren',title:'Waarom glimmen kattenogen in het donker?',
+body:`Heb je weleens 's avonds een kat gezien met lichtgevende ogen? Het lijkt magisch, maar er zit een slimme reden achter.
+
+Achter in het oog van een kat zit een soort spiegeltje. Dat heet het tapetum. Als er licht in het oog valt, kaatst dat spiegeltje het licht terug. Daardoor kan de kat het licht twee keer gebruiken. Zo ziet een kat in het donker veel beter dan wij.
+
+Mensen hebben zo'n spiegeltje niet. Daarom zien wij 's nachts bijna niks. Toch kan ook een kat in complete duisternis niets zien. Er moet altijd een klein beetje licht zijn, bijvoorbeeld van de maan of een lantaarnpaal.
+
+Trouwens: de kleur van het glimmen verschilt per kat. Bij de ene kat is het groen, bij de andere geel of zelfs blauw.`,
+words:[['glimmen','to shine, to glow'],['weleens','ever (have you ever…)'],['lichtgevende','glowing'],['slimme','clever'],['spiegeltje','little mirror'],['kaatst','bounces (kaatst terug = bounces back)'],['Daardoor','because of that'],['duisternis','darkness'],['lantaarnpaal','lamp post'],['Trouwens','by the way'],['verschilt','is different, varies']],
+qs:[
+{q:'Wat is de hoofdgedachte van deze tekst?',o:['Katten zien goed in het donker door een spiegeltje in hun oog.','Katten zijn magische dieren.','Mensen zien \'s nachts bijna niks.','Alle katten hebben groene ogen.'],c:0,en:'The "hoofdgedachte" is the main idea: what is the WHOLE text about, not just one sentence?'},
+{q:'"Dat heet het tapetum." Waar verwijst "dat" naar?',o:['Het spiegeltje','Het oog','De kat','Het licht'],c:0,en:'"Dat" points back to something in the sentence just before. What sits at the back of the eye?'},
+{q:'Wat betekent "kaatst terug" in deze tekst?',o:['Stuurt terug, zoals een bal tegen een muur','Maakt kapot','Verstopt','Zet uit'],c:0,en:'Think of a ball hitting a wall and coming back to you.'},
+{q:'Kan een kat in complete duisternis zien?',o:['Nee, er moet altijd een beetje licht zijn.','Ja, katten zien altijd alles.','Alleen katten met blauwe ogen.','Alleen als de kat jong is.'],c:0,en:'Look at the third paragraph. "Toch" means "but still".'}]},
+{id:'tiktok',kick:'Video maken',title:'Zo maak je een video die blijft hangen',
+body:`Op TikTok scrollen mensen supersnel. Een video krijgt maar ongeveer twee seconden om iemand te laten stoppen. Daarom beginnen goede makers meteen met iets spannends. Dat noemen ze een hook.
+
+Daarna is het ritme belangrijk. Veel editors knippen hun clips precies op de beat van de muziek. Dat voelt voor de kijker lekker en natuurlijk. Ook tekst op het scherm helpt, want veel mensen kijken zonder geluid.
+
+Toch is meer niet altijd beter. Te veel effecten en overgangen maken een video juist rommelig. Een goede editor kiest dus bewust wat er wel en niet in komt.
+
+Tot slot een tip: kijk je eigen video één keer terug zonder geluid. Snap je dan nog steeds wat er gebeurt? Dan zit het goed.`,
+words:[['ongeveer','about, roughly'],['meteen','straight away'],['spannends','exciting'],['knippen','cut'],['kijker','viewer'],['geluid','sound'],['overgangen','transitions'],['rommelig','messy'],['bewust','on purpose, carefully'],['Tot slot','finally'],['zit het goed','it works, it is fine']],
+qs:[
+{q:'Waarom beginnen goede makers meteen met iets spannends?',o:['Omdat mensen anders snel doorscrollen.','Omdat de muziek dan beter klinkt.','Omdat TikTok dat verplicht.','Omdat video\'s anders te lang worden.'],c:0,en:'Look at the first paragraph. How long does a video get before people scroll away?'},
+{q:'"…want veel mensen kijken zonder geluid." Wat voor signaalwoord is "want"?',o:['Een reden','Een tegenstelling','Een tijd','Een opsomming'],c:0,en:'"Want" means "because". It tells you WHY something is so.'},
+{q:'"Toch is meer niet altijd beter." Wat bedoelt de schrijver?',o:['Te veel effecten maken een video rommelig.','Langere video\'s zijn beter.','Je moet meer muziek gebruiken.','Je moet minder video\'s maken.'],c:0,en:'Read the sentence right after it. What happens with too many effects?'},
+{q:'Wat is het doel van deze tekst?',o:['Je tips geven','Je laten lachen','Je overhalen om een telefoon te kopen','Je vertellen over beroemde editors'],c:0,en:'Writers inform, persuade, entertain or give instructions. What does this text mostly do?'}]},
+{id:'pinterest',kick:'Creatief',title:'Van Pinterest-bord naar jouw droomkamer',
+body:`Wil je je kamer opnieuw inrichten, maar weet je niet hoe? Veel mensen gebruiken daarvoor Pinterest. Je verzamelt plaatjes die je mooi vindt op een bord. Zo'n bord heet een moodboard.
+
+Na een tijdje zie je vaak een patroon. Misschien kies je steeds zachte kleuren, of juist planten en lampjes. Dat patroon is jouw stijl.
+
+Ontwerpers werken precies zo. Voordat ze iets maken, verzamelen ze eerst ideeën. Een moodboard is dus niet alleen leuk, maar ook handig.
+
+Nog één tip: kopieer niet alles. Kies drie dingen die je echt blij maken en begin daarmee. Een kamer hoeft niet in één dag af te zijn.`,
+words:[['inrichten','decorate, arrange (a room)'],['verzamelt','collect'],['plaatjes','pictures'],['patroon','pattern'],['zachte','soft'],['juist','instead'],['Ontwerpers','designers'],['Voordat','before'],['handig','useful'],['kopieer','copy']],
+qs:[
+{q:'Wat is een moodboard?',o:['Een bord met plaatjes die je mooi vindt','Een app om muziek te maken','Een kast voor je kamer','Een soort schilderij'],c:0,en:'The answer is in the first paragraph, just before the word "moodboard".'},
+{q:'"Dat patroon is jouw stijl." Wat is "dat patroon"?',o:['Dat je steeds dezelfde soort dingen kiest','Een tekening op je muur','Het logo van Pinterest','Een plan van een ontwerper'],c:0,en:'"Dat patroon" points back to the sentences before. What keeps happening when you pick pictures?'},
+{q:'Wat is het advies aan het eind van de tekst?',o:['Begin met drie dingen die je blij maken.','Kopieer alles wat je mooi vindt.','Maak je kamer in één dag af.','Gebruik alleen zachte kleuren.'],c:0,en:'Look at the last paragraph. It starts with "Nog één tip".'},
+{q:'Waarom is een moodboard ook handig?',o:['Je ontdekt je eigen stijl, en ontwerpers werken ook zo.','Het kost geen geld.','Je kamer wordt vanzelf opgeruimd.','Je krijgt meer volgers.'],c:0,en:'Paragraphs two and three explain why. What do designers do first?'}]}
+];
+
+const STORY=[
+{id:'k1',ch:1,title:'Hoofdstuk 1: Een cadeau van oma',
+body:`Noor had maar één wens voor haar elfde verjaardag: een nieuwe telefoon. Ze kreeg een pakje van oma. Er zat een telefoon in. Alleen was hij niet nieuw. Hij was oud, met een barst in de hoek.
+
+"Hij doet het nog prima," zei oma met een knipoog.
+
+Die avond zat Noor op haar bed en scrolde door de apps. Tussen de gewone apps stond er één die ze nog nooit had gezien: een oranje rondje met een kattenoog erin. Er stond geen naam onder.
+
+Ze tikte erop. De camera ging aan. Op de vensterbank lag haar kat Mango te slapen. Noor begon te filmen. Maar op het scherm sprong Mango opeens van de vensterbank op het bureau. Hij gooide haar glas water om.
+
+Noor keek op. Mango lag nog gewoon te slapen.
+
+Ze keek weer naar het scherm. Toen naar Mango. Mango opende één oog, rekte zich uit… en sprong. Kletter! Het glas viel om. Precies zoals op het filmpje.
+
+Op het scherm verschenen kleine letters: Opname 1 van 7.`,
+words:[['wens','wish'],['pakje','parcel, little present'],['barst','crack'],['knipoog','wink'],['vensterbank','windowsill'],['opeens','suddenly'],['bureau','desk'],['gooide','knocked (gooide om = knocked over)'],['rekte','stretched (rekte zich uit)'],['Precies','exactly'],['Opname','recording']],
+qs:[
+{q:'Waarom was Noor een beetje teleurgesteld over het cadeau?',o:['De telefoon was oud en niet nieuw.','Ze wilde geen telefoon.','De telefoon was kapot.','Oma was haar verjaardag vergeten.'],c:0,en:'What did she wish for, and what did she actually get?'},
+{q:'Wat liet de app op het scherm zien?',o:['Wat er een paar seconden later zou gebeuren','Wat er gisteren was gebeurd','Een filmpje van oma','Hoe Mango sliep'],c:0,en:'Mango jumped on the screen BEFORE he jumped in real life.'},
+{q:'"Kletter!" Wat is dat?',o:['Het geluid van iets dat valt','De naam van de app','Een kattengeluid','Een woord voor schrikken'],c:0,en:'It comes right before "Het glas viel om". What noise does a glass make?'}]},
+{id:'k2',ch:2,title:'Hoofdstuk 2: Tien seconden',
+body:`De volgende ochtend nam Noor de telefoon mee naar school. Ze moest het nog één keer testen. Misschien had ze het gisteren gedroomd.
+
+In de gang was de conciërge net klaar met dweilen. De vloer glom. Noor hield de telefoon omhoog en drukte op het kattenoog.
+
+Op het scherm kwam haar beste vriend Sem de hoek om rennen. Hij gleed uit over de natte vloer en viel hard op zijn arm.
+
+Maar in het echt was de gang nog leeg.
+
+Noor telde in haar hoofd. Drie. Vier. Vijf. Daar kwam Sem de hoek om, precies zoals op het scherm.
+
+"Sem, stop!" riep ze.
+
+Sem remde af, net voor de natte plek. "Wat?" vroeg hij verbaasd.
+
+"Natte vloer," zei Noor. Haar hart bonkte.
+
+Ze keek naar de telefoon. Opname 2 van 7. En daaronder, in nog kleinere letters, stond een nieuwe zin: Gebruik ze goed. Er zijn er niet veel meer.
+
+Noor kreeg het opeens koud. Wie stuurde dit?`,
+words:[['gedroomd','dreamt'],['conciërge','school caretaker'],['dweilen','mopping'],['glom','was shining'],['gleed','slid (gleed uit = slipped)'],['in het echt','in real life'],['telde','counted'],['remde','braked (remde af = slowed down)'],['verbaasd','surprised'],['bonkte','was pounding']],
+qs:[
+{q:'Waarom riep Noor "Sem, stop!"?',o:['Ze had op het scherm gezien dat hij zou vallen.','Ze was boos op Sem.','Sem rende te hard naar de les.','De conciërge vroeg het.'],c:0,en:'What did the screen show before Sem came round the corner?'},
+{q:'"Gebruik ze goed." Waar verwijst "ze" naar?',o:['De opnames','De natte vloeren','Noors vrienden','De telefoons'],c:0,en:'Look at the sentence just before: "Opname 2 van 7".'},
+{q:'Hoe voelde Noor zich aan het eind?',o:['Ongerust, een beetje bang','Blij en trots','Boos op Sem','Moe en verveeld'],c:0,en:'"Ze kreeg het opeens koud" is not about the weather.'}]},
+{id:'k3',ch:3,title:'Hoofdstuk 3: Oma weet meer',
+body:`Na school fietste Noor meteen naar oma. Ze legde de telefoon op de keukentafel.
+
+"Oma, wat is dit voor app?"
+
+Oma zette haar kopje thee neer. Ze keek lang naar het oranje kattenoog. Haar gezicht werd een beetje bleek.
+
+"Die zou er niet meer op moeten staan," zei ze zacht. "Ik dacht dat hij weg was."
+
+"Wie heeft hem gemaakt?"
+
+Oma zuchtte. "Toen ik jong was, had ik een vriendin die uitvindingen deed. Ze maakte een camera die een klein stukje van de toekomst kon zien. Maar hij werkt maar zeven keer. Daarna…"
+
+"Daarna wat?" vroeg Noor.
+
+Oma pakte Noors hand. "Hoeveel opnames heb je al gebruikt?"
+
+"Twee."
+
+"Dan heb je er nog vijf. Luister goed, Noor. Gebruik ze verstandig. En wat er ook gebeurt: gebruik nooit de zevende."
+
+Op dat moment ging de bel. Oma verstijfde. Noor rende naar de deur en deed open. Er stond niemand op de stoep. Alleen een klein pakje, met een oranje strik.`,
+words:[['bleek','pale'],['zuchtte','sighed'],['uitvindingen','inventions'],['toekomst','future'],['verstandig','sensibly, wisely'],['verstijfde','froze'],['stoep','doorstep'],['strik','bow (ribbon)']],
+qs:[
+{q:'Waarom werd oma bleek?',o:['Ze schrok, want ze dacht dat de app weg was.','Ze had het koud.','Ze vond de thee niet lekker.','Ze was boos op Noor.'],c:0,en:'Read what oma says right after her face goes pale.'},
+{q:'Hoeveel opnames heeft Noor nog over?',o:['Vijf','Zeven','Twee','Eén'],c:0,en:'There are 7 in total and she has used 2.'},
+{q:'Wat is het belangrijkste advies van oma?',o:['Gebruik nooit de zevende opname.','Gooi de telefoon weg.','Vertel het aan Sem.','Film elke dag Mango.'],c:0,en:'Look for "Luister goed". What comes after it?'}]}
+];
+
+const TOPICS={
+breuken:{nl:'Breuken',sub:'3/4 van 20',gen(lv=2){const d=lv===1?pick([2,4,5,10]):lv===2?pick([2,3,4,5,8,10]):pick([3,4,5,6,8,12]),n=lv===1?1:R(1,d-1),w=d*(lv===3?R(5,20):lv===1?R(2,10):R(2,12));return{q:`Hoeveel is ${n}/${d} van ${w}?`,a:w/d*n,en:`Split ${w} into ${d} equal groups: ${w} ÷ ${d}. Then take ${n} of those groups (times ${n}).`,nl:`Deel ${w} eerst door ${d}. Doe dat antwoord keer ${n}.`}}},
+komma:{nl:'Kommagetallen',sub:'2,5 + 1,75',gen(lv=2){let x,y,plus;if(lv===1){x=R(11,59)/10;y=R(11,39)/10;plus=true}else if(lv===2){x=R(12,95)/10;y=R(105,480)/100;plus=Math.random()<.55}else{x=R(1005,4995)/100;y=R(105,995)/100;plus=Math.random()<.5}if(!plus&&y>x){const t=x;x=y;y=t}return{q:`${fmt(x)} ${plus?'+':'−'} ${fmt(y)} =`,a:plus?x+y:x-y,en:'Write them under each other with the commas in a straight line, like money. 2,5 is the same as 2,50.',nl:'Zet de komma\'s precies onder elkaar. 2,5 is hetzelfde als 2,50.'}}},
+procent:{nl:'Procenten',sub:'25% van 80',gen(lv=2){const p=pick(lv===1?[50,10,50]:lv===2?[10,20,25,50,75]:[5,15,30,40,60,75]);const w=lv===3?R(2,20)*20:p===50?R(2,50)*2:(p===25||p===75)?R(2,25)*4:R(2,20)*10;const en={5:'5% is half of 10%: divide by 10, then halve it.',10:'10% means divide by 10.',15:'15% = 10% + 5%. Work out 10%, then half of that, and add them up.',20:'20% is 10% twice: divide by 10, then times 2.',25:'25% is a quarter: divide by 4.',30:'30% is 10% three times: divide by 10, then times 3.',40:'40% is 10% four times: divide by 10, then times 4.',50:'50% is half: divide by 2.',60:'60% is 10% six times: divide by 10, then times 6.',75:'75% is three quarters: divide by 4, then times 3.'}[p];const nl={5:'5% = de helft van 10%.',10:'10% = delen door 10.',15:'15% = 10% + 5%.',20:'20% = twee keer 10%.',25:'25% = een kwart: delen door 4.',30:'30% = drie keer 10%.',40:'40% = vier keer 10%.',50:'50% = de helft.',60:'60% = zes keer 10%.',75:'75% = drie kwart: delen door 4, keer 3.'}[p];return{q:`Hoeveel is ${p}% van ${w}?`,a:w*p/100,en,nl}}},
+meten:{nl:'Meten',sub:'km, m, cm, kg, liter',gen(lv=2){const base=[['km','m',1000],['m','cm',100],['cm','mm',10],['kg','g',1000],['l','ml',1000],['m','dm',10]];const c=pick(lv===1?[['km','m',1000],['m','cm',100],['kg','g',1000]]:lv===2?base:base.concat([['m','mm',1000],['dl','ml',100]]));const z=String(c[2]).length-1,pl=z>1;if(Math.random()<(lv===1?1:lv===2?.6:.4)){const v=lv===1?R(2,9):R(12,95)/10;return{q:`Hoeveel ${c[1]} is ${fmt(v)} ${c[0]}?`,a:v*c[2],unit:c[1],en:`1 ${c[0]} = ${c[2]} ${c[1]}. A smaller unit means a bigger number: times ${c[2]}, so the comma moves ${z} place${pl?'s':''} to the right.`,nl:`1 ${c[0]} = ${c[2]} ${c[1]}. Doe keer ${c[2]}: de komma schuift ${z} plek${pl?'ken':''} naar rechts.`}}const v=R(2,60)*c[2]/(c[2]>=100?10:1);return{q:`Hoeveel ${c[0]} is ${fmt(v)} ${c[1]}?`,a:v/c[2],unit:c[0],en:`${c[2]} ${c[1]} = 1 ${c[0]}. A bigger unit means a smaller number: divide by ${c[2]}, so the comma moves ${z} place${pl?'s':''} to the left.`,nl:`${c[2]} ${c[1]} = 1 ${c[0]}. Deel door ${c[2]}: de komma schuift ${z} plek${pl?'ken':''} naar links.`}}},
+verhaal:{nl:'Verhaaltjessommen',sub:'rekenen met een verhaal',story:1,gen(lv=2){const k=R(0,lv===3?5:3);
+if(k===0){const h=lv===1?R(5,15):R(8,20)+pick([0,.5]),c=lv===1?R(2,4):R(250,795)/100;return{q:`Je hebt ${eur(h)}. Je koopt een tijdschrift van ${eur(c)}. Hoeveel geld houd je over?`,a:h-c,unit:'euro',en:'A take-away sum: what you have minus what you spend. Line up the commas.',nl:'Een minsom: wat je hebt min wat je uitgeeft.'}}
+if(k===1){const n=lv===1?R(2,5):R(3,8),s=pick(lv===1?[10,20]:[15,20,30,45]);return{q:`Je maakt een filmpje van ${n} clips. Elke clip duurt ${s} seconden. Hoeveel seconden duurt het hele filmpje?`,a:n*s,unit:'sec',en:`${n} clips that are all ${s} seconds long: a times sum, ${n} × ${s}.`,nl:`${n} clips van ${s} seconden: dat is een keersom.`}}
+if(k===2){const b=pick(lv===1?[2,3,4]:[3,4,6,8]),p=lv===1?R(3,10):R(6,24);return{q:`Je hebt ${b*p} pins. Je verdeelt ze eerlijk over ${b} borden. Hoeveel pins komen er op elk bord?`,a:p,unit:'pins',en:`"Eerlijk verdelen" means share equally, so divide: ${b*p} ÷ ${b}.`,nl:'Eerlijk verdelen is een deelsom.'}}
+if(k===3){const z=lv===1?R(1,2):R(2,4),w=lv===1?2:pick([2,3]);return{q:`Een kat eet ${z} ${z===1?'zakje':'zakjes'} voer per dag. Hoeveel zakjes eet de kat in ${w} weken?`,a:z*7*w,unit:'zakjes',en:`First the days: ${w} weeks × 7. Then times ${z} per day.`,nl:`Reken eerst uit hoeveel dagen ${w} weken zijn.`}}
+if(k===4){const n=R(2,3),c=pick([2.75,3.5,4.25,4.95]);return{q:`Je koopt ${n} tijdschriften van ${eur(c)} en betaalt met ${eur(20)}. Hoeveel geld krijg je terug?`,a:20-n*c,unit:'euro',en:`Two steps! First ${n} × ${eur(c)}: that is what you pay. Then €20,00 minus that.`,nl:`Twee stappen: eerst ${n} keer ${eur(c)}, dan 20 euro min dat bedrag.`}}
+const m=R(1,4),s=R(5,55);return{q:`Een filmpje duurt ${m} ${m===1?'minuut':'minuten'} en ${s} seconden. Hoeveel seconden is dat in totaal?`,a:m*60+s,unit:'sec',en:`1 minute = 60 seconds. So ${m} × 60, then add the ${s} extra seconds.`,nl:`1 minuut = 60 seconden. Eerst ${m} × 60, dan + ${s}.`}}},
+dt:{nl:'d/t-spelling',sub:'hij wordt, word jij?',story:1,gen(lv=2){
+const own=(typeof S!=='undefined'&&S.dtOwn)||[];
+if(own.length&&Math.random()<.4){const o=pick(own);if(o.s.includes(o.fout))return{q:o.s.replace(o.fout,'___')+' (uit jouw eigen tekst!)',a:o.goed,en:'This sentence is from your own writing! Who is doing it? Ik → stem only. Hij, zij, het, or jij before the verb → stem + t. Jij after the verb → no t.',nl:'Uit je eigen tekst. Ik → stam. Hij/zij/het of jij vóór het werkwoord → stam + t.'}}
+const V=[['worden','word','boos als de wifi uitvalt'],['vinden','vind','Katseye heel goed'],['houden','houd','van katten'],['rijden','rijd','op de fiets naar school'],['antwoorden','antwoord','snel op het bericht'],['praten','praat','te hard in de klas'],['zitten','zit','naast Sem'],['lopen','loop','naar de bushalte'],['maken','maak','een nieuw filmpje'],['dansen','dans','de hele middag'],['zingen','zing','mee met de muziek'],['filmen','film','de kat'],['wachten','wacht','op de bus'],['schrijven','schrijf','een verhaal'],['lezen','lees','een strip']];
+const [inf,st,obj]=pick(V),t=st.endsWith('t')?st:st+'t',f=lv===1?R(0,1):lv===3?pick([0,1,2,3,3]):R(0,3);
+const extra=st.endsWith('t')?` The stem "${st}" already ends in t, so you don't add another one.`:'';
+if(f===0)return{q:`Ik ___ ${obj}. (${inf})`,a:st,en:`With "ik" you write just the stem, no t: ik ${st}.`,nl:'Bij "ik" schrijf je alleen de stam.'};
+if(f===1){const who=pick(['Avi','Hij','Zij','Sem','Mango']);return{q:`${who} ___ ${obj}. (${inf})`,a:t,en:`He, she, it or a name: stem + t. Test it with "lopen": hij loopt. So here: ${t}.${extra}`,nl:'Hij, zij, het of een naam: stam + t. Denk aan "hij loopt".'}}
+if(f===2)return{q:`Jij ___ ${obj}. (${inf})`,a:t,en:`When "jij" comes BEFORE the verb: stem + t, so jij ${t}.${extra}`,nl:'Jij vóór het werkwoord: stam + t.'};
+return{q:`___ jij ${obj}? (${inf})`,a:st,en:`When "jij" comes AFTER the verb, the t disappears: ${st[0].toUpperCase()+st.slice(1)} jij…? Test it: "Loop jij?"`,nl:'Jij ná het werkwoord: geen t.'}}},
+delen:{nl:'Deelsommen',sub:'144 : 12',gen(lv=2){const d=lv===1?R(2,5):lv===2?R(3,12):R(6,15),q=lv===1?R(2,10):lv===2?R(6,25):R(12,40);return{q:`${d*q} : ${d} =`,a:q,en:`":" means divide. How many times does ${d} fit into ${d*q}? Try ${d} × 10 first.`,nl:`Hoe vaak past ${d} in ${d*q}? Begin met ${d} × 10.`}}}
+};
+
+const BOOKS=[
+['Kidsweek','Weekkrant voor kinderen · NL','Korte nieuwsartikelen, puzzels en weetjes. Eigenlijk begrijpend lezen in vermomming.','#ff3d9a'],
+['Donald Duck weekblad','Strip · NL','Grappig, kort, en stiekem heel goed voor je Nederlands.','#f2b200'],
+['Dagboek van een Muts','Rachel Renée Russell · NL (Dork Diaries)','Half tekeningen, half tekst. Over vriendschap, school en gênante momenten.','#7c4dff'],
+['Het leven van een Loser','Jeff Kinney · NL (Diary of a Wimpy Kid)','Dagboek met tekeningen. Lees je in een middag uit.','#2a9d8f'],
+['Tom Gates','Liz Pichon · NL of EN','Vol krabbels en doodles. Perfect als je zelf graag tekent.','#e4572e'],
+['Mees Kees','Mirjam Oldenhave · NL','Hilarische Nederlandse klassieker over een invalmeester.','#5b21f0'],
+['Cat Kid Comic Club','Dav Pilkey · EN','Over kinderen die hun eigen strips maken. Katten én creatief.','#ff7a00'],
+['Smile','Raina Telgemeier · EN','Graphic novel over opgroeien. Een boek dat je niet weg wilt leggen.','#00a3c4']
+];
+
+const STAGES=[{k:'warm',nl:'Opwarmen',t:'5 snelle vragen',n:5},{k:'read',nl:'Lezen',t:'Tekst + 4 vragen',n:1},{k:'math',nl:'Rekenen',t:'6 sommen',n:6},{k:'write',nl:'Schrijven',t:'d/t + eigen tekst',n:5},{k:'club',nl:'Leesclub',t:'Hoofdstuk of eigen boek',n:1}];
+const LEVELS=['Starter','Clipper','Editor','Regisseur','Ster','Legende','Superster'];
+const LV=200;
+const KEY='avi-lab-v1';
+const def=()=>({points:0,days:[],stats:{},today:{d:'',warm:0,read:0,math:0,club:0,dt:0,write:0},extra:[],story:[],storyDone:0,redo:[],books:[],earnedBack:0,log:{},writing:[]});
+let S=def();
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(def(),j)}catch(e){}
+let dref=null,wBusy=false,wAgain=false,cloudT;
+const setSync=(ok)=>{const el=$('sync');if(el)el.textContent=ok?'Cloud: opgeslagen om '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):'Cloud: even niet bereikbaar. Je voortgang staat veilig op dit apparaat en wordt later bijgewerkt.'};
+async function pushCloud(){if(!dref)return;if(wBusy){wAgain=true;return}wBusy=true;try{await dref.set(JSON.parse(JSON.stringify(S)));setSync(true)}catch(e){setSync(false)}wBusy=false;if(wAgain){wAgain=false;pushCloud()}}
+const save=()=>{S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(dref){clearTimeout(cloudT);cloudT=setTimeout(pushCloud,1200)}};
+const dayStr=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dayStr(d)};
+const ensureToday=()=>{if(S.today.d!==dayStr())S.today={d:dayStr(),warm:0,read:0,math:0,club:0,dt:0,write:0}};
+const allTexts=()=>TEXTS.concat(S.extra||[]);
+const chapters=()=>STORY.concat(S.story||[]);
+const findText=id=>allTexts().concat(chapters()).find(t=>t.id===id);
+const textOfDay=()=>{const t=allTexts();return t[Math.floor(Date.now()/864e5)%t.length]};
+const streak=()=>{let n=0;const d=new Date();if(!S.days.includes(dayStr(d)))d.setDate(d.getDate()-1);while(S.days.includes(dayStr(d))){n++;d.setDate(d.getDate()-1)}return n};
+const canRescue=()=>!S.days.includes(ago(1))&&S.days.includes(ago(2));
+const L=()=>{const d=dayStr();S.log=S.log||{};if(!S.log[d]){S.log[d]={pts:0,ok:0,wrong:0,redone:0,mission:false,read:[],mins:0,words:0};const ks=Object.keys(S.log).sort();while(ks.length>60)delete S.log[ks.shift()]}return S.log[d]};
+const addRead=t=>{const r=L().read;if(!r.includes(t)&&r.length<10)r.push(t)};
+const stat=(k,ok)=>{const s=S.stats[k]||(S.stats[k]={t:0,c:0});s.t++;if(ok){s.c++;L().ok++}else L().wrong++};
+const stageOf=k=>STAGES.find(s=>s.k===k);
+const prog=k=>k==='write'?Math.min(S.today.dt||0,4)+(S.today.write?1:0):Math.min(S.today[k]||0,stageOf(k).n);
+const curStage=()=>STAGES.find(s=>prog(s.k)<s.n);
+let toastT;
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800)};
+const award=n=>{const b=S.points;S.points+=n;L().pts+=n;save();head();
+  Object.values(ACC).forEach(a=>{if(b<a.at&&S.points>=a.at)toast(`Nieuw voor Pixel: ${a.name}! Kijk bij Voortgang.`)});
+  (S.prizes||[]).forEach(p=>{if(p.state!=='given'&&b-p.start<p.cost&&S.points-p.start>=p.cost)toast(`Prijs gehaald: ${p.name}! Laat het aan papa zien.`)})};
+const head=()=>{$('streak').textContent=streak();$('pts').textContent=S.points};
+const addRedo=it=>{if(S.redo.length<40)S.redo.push(it)};
+function checkMission(){ensureToday();if(!curStage()&&!S.days.includes(dayStr())){S.days.push(dayStr());L().mission=true;award(30);save();toast('Missie gelukt! +30 bonus');return true}return false}
+function stageDone(k,msg){ensureToday();if(!checkMission())toast(msg);save();show('home')}
+
+let ctx='';
+const views=['home','read','math','write','books','stats'];
+const tabFor={home:'home',read:'home',math:'math',write:'write',books:'books',stats:'stats'};
+function show(v){views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tabFor[v]));window.scrollTo(0,0);if(v!=='read'&&tts)try{tts.stop()}catch(e){}if(v==='home')home();if(v==='stats')stats();if(v==='books')club();if(v==='write')renderWrite();if(v==='home'||v==='books'||v==='stats')ctx=''}
+
+function home(){
+  ensureToday();head();
+  const cur=curStage(),tick='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 12l5 5L20 6"/></svg>';
+  $('strip').innerHTML=STAGES.map(s=>{const p=prog(s.k),dn=p>=s.n;return`<div class="clip ${s.k} ${dn?'done':cur&&cur.k===s.k?'now':''}"><span>${s.nl} ${dn?tick:''}</span><span class="t">${s.k==='read'?esc(textOfDay().title):s.t}</span><div class="p"><i style="width:${p/s.n*100}%"></i></div></div>`}).join('')+`<div class="clip fin ${cur?'':'done'}"><span>Klaar</span><span class="t">+30</span></div>`;
+  $('go').hidden=!cur;
+  if(cur){const idx=STAGES.indexOf(cur);$('go').innerHTML=`${idx===0&&!prog('warm')?'Start missie':'Volgende clip: '+cur.nl}<small>Clip ${idx+1} van ${STAGES.length} · ${cur.t}</small>`}
+  $('hmsg').textContent=cur?'Vijf clips, ongeveer 30 minuten. Na elke clip mag je even pauze nemen.':'Missie gelukt. Morgen staat er een nieuwe klaar.';
+  const st=streak();
+  $('donebox').innerHTML=cur?'':`<div class="done"><svg width="56" height="56" style="color:#ff3d9a"><use href="#cat"/></svg><h2>Clip gerenderd!</h2><p>${st} ${st===1?'dag':'dagen'} op rij. Pixel is trots.</p></div>`;
+  let c='';
+  if(canRescue())c+=`<div class="card save"><div><b>Gisteren gemist? Geen ramp.</b><span>Maak 5 extra sommen en je streak blijft heel.</span></div><button class="btn pri" id="rescue">Red mijn streak</button></div>`;
+  if(S.redo.length)c+=`<div class="card redo"><div><b>Herkansingen: ${S.redo.length}</b><span>Verdien tot ${S.redo.length*6} punten terug.</span></div><button class="btn pri" id="redo">Herkansen</button></div>`;
+  const pz=(S.prizes||[]).filter(p=>p.state!=='given').map(p=>({p,g:prizeGot(p)})).sort((a,b)=>b.g/b.p.cost-a.g/a.p.cost)[0];
+  if(pz){const dn=pz.g>=pz.p.cost;c+=`<div class="card prize"><div style="flex:1 1 220px"><b>${dn?'Prijs gehaald':'Jouw doel'}: ${esc(pz.p.name)}</b><span>${dn?'Laat dit aan papa zien!':`${pz.g} van ${pz.p.cost} punten`}</span><div class="bar" style="margin-top:6px"><i style="width:${pz.g/pz.p.cost*100}%;background:#ffc928"></i></div></div></div>`}
+  $('hcards').innerHTML=c;
+  $('topics').innerHTML=Object.entries(TOPICS).map(([k,o])=>`<button class="tile" data-topic="${k}">${o.nl}<small>${esc(o.sub)}</small></button>`).join('');
+  $('library').innerHTML=allTexts().map(x=>`<button class="tile" data-text="${esc(x.id)}">${esc(x.title)}<small>${esc(x.kick)}</small></button>`).join('');
+}
+
+/* reading */
+let RT=null,qi=0,tries=0,rmode='free',redoItem=null;
+function openRead(t,mode,item){
+  rmode=mode;redoItem=item||null;RT=t;qi=0;
+  $('art').classList.toggle('story',!!t.ch);
+  $('rkick').textContent=t.ch?'Leesclub · Het Kattenoog':t.kick;$('rtitle').textContent=t.title;
+  const ws=(t.words||[]).slice().sort((a,b)=>b[0].length-a[0].length);
+  let html=t.body.split(/\n\s*\n/).map(p=>'<p>'+esc(p.trim())+'</p>').join('');
+  ws.forEach((w,i)=>{const e=esc(w[0]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp('(^|[\\s>(])('+e+')(?=[\\s.,!?;:)<…]|&quot;|$)');html=html.replace(re,(m,a,b)=>a+'<button class="w" data-i="'+i+'">'+b+'</button>')});
+  $('rbody').innerHTML=html;$('rbody').dataset.w=JSON.stringify(ws);
+  $('wordbar').innerHTML='Tik op een <span>onderstreept woord</span> voor de Engelse betekenis.';
+  show('read');renderQ();
+  if(mode!=='redo'&&!(S.seen&&S.seen.lezen))openUitleg('lezen');
+}
+function renderQ(){
+  const q=RT.qs[qi];tries=0;
+  const order=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+  $('rdots').innerHTML=RT.qs.map((_,i)=>`<i class="${i<qi?'d':i===qi?'c':''}"></i>`).join('');
+  $('rq').textContent=(rmode==='redo'?'Herkansing: ':'')+q.q;
+  $('ropts').innerHTML=order.map(i=>`<button class="opt" data-o="${i}">${esc(q.o[i])}</button>`).join('');
+  $('rfb').textContent='';$('rfb').className='fb';$('rhint').innerHTML='';$('rnext').hidden=true;
+  ctx=`Reading text "${RT.title}":\n${RT.body}\n\nQuestion: ${q.q}\nOptions: ${q.o.join(' | ')}`;
+}
+$('ropts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||!$('rnext').hidden)return;
+  const q=RT.qs[qi],i=+b.dataset.o;
+  if(i===q.c){b.classList.add('good','pop');let p,msg;
+    if(rmode==='redo'){p=6;S.earnedBack+=6;L().redone++;S.redo=S.redo.filter(x=>x!==redoItem);msg=`Punten terugverdiend! +${p}`}
+    else{p=tries?4:10;if(!tries)stat('lezen',true);msg=tries?`Goed zo! +${p}`:`Top, in één keer! +${p}`}
+    award(p);$('rfb').textContent=msg;$('rfb').className='fb ok';$('rnext').hidden=false;$('rnext').textContent=qi<RT.qs.length-1?'Volgende vraag':'Klaar';}
+  else{if(!tries&&rmode!=='redo'){stat('lezen',false);addRedo({t:'r',id:RT.id,qi})}tries++;b.classList.add('wrong');b.disabled=true;$('rfb').textContent='Bijna. Kijk nog eens in de tekst.'+(tries===1&&rmode!=='redo'?' Hij staat ook in je herkansingen.':'');$('rfb').className='fb no';hintR()}
+  save();
+});
+const hintR=()=>{$('rhint').innerHTML='';const d=document.createElement('p');d.className='hint';d.textContent=RT.qs[qi].en;$('rhint').append(d)};
+$('rhen').onclick=hintR;
+$('rnext').onclick=()=>{if(qi<RT.qs.length-1){qi++;renderQ();return}
+  ensureToday();if(rmode!=='redo')addRead(RT.title);
+  if(RT.ch&&rmode!=='redo'){S.storyDone=Math.max(S.storyDone,RT.ch);S.today.club=1;return stageDone('club',`Hoofdstuk ${RT.ch} uit! Leesclub-clip klaar.`)}
+  if(rmode==='read'){S.today.read=1;return stageDone('read','Lezen klaar! Even pauze, dan rekenen.')}
+  if(rmode==='redo')return nextRedo();
+  save();toast('Tekst klaar!');show('home')};
+$('rbody').addEventListener('click',e=>{const b=e.target.closest('.w');if(!b)return;const ws=JSON.parse($('rbody').dataset.w||'[]');const w=ws[+b.dataset.i];if(!w)return;document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');const bar=$('wordbar');bar.textContent=w[0]+' = ';const s=document.createElement('span');s.textContent=w[1];bar.append(s)});
+
+/* maths */
+let MQ=null,mtopic=null,mtries=0,mcount=0,mtotal=5,mstage='free';
+const TOTAL={warm:5,math:6,free:5,rescue:5,dt:4};
+const mistWeek=k=>{let n=0;for(let i=0;i<7;i++){const e=S.log&&S.log[ago(i)];if(e&&e.mist)n+=e.mist[k]||0}return n};
+const mixFor=s=>s==='warm'?pick(['delen','procent','komma','breuken'].concat(mistWeek('dt')>=2||(S.dtOwn||[]).length?['dt','dt']:[])):pick(['breuken','komma','procent','meten','verhaal','verhaal','delen','procent','breuken','meten']);
+function openMath(stage,topic){mstage=stage;mtopic=topic||null;ensureToday();mtotal=TOTAL[stage];mcount=(stage==='warm'||stage==='math'||stage==='dt')?(S.today[stage]||0):0;show('math');nextSum()}
+function nextSum(item){
+  if(item){MQ=item}else{const k=mtopic||mixFor(mstage);MQ=Object.assign({k},TOPICS[k].gen(lvOf(k)))}
+  const o=TOPICS[MQ.k];mtries=0;
+  $('mdots').innerHTML=mstage==='redo'?'':Array.from({length:mtotal},(_,i)=>`<i class="${i<mcount?'d':i===mcount?'c':''}"></i>`).join('');
+  $('mtopic').textContent=o.nl+' · niveau '+lvOf(MQ.k)+({warm:' · opwarmen',math:' · missie',dt:' · schrijf-clip',rescue:' · streak redden',redo:' · herkansing'}[mstage]||'');
+  $('mq').textContent=MQ.q;$('mq').className='mq'+(o.story?' story':'');
+  $('munit').textContent=MQ.unit||'';$('ma').value='';$('ma').disabled=false;$('ma').inputMode=typeof MQ.a==='string'?'text':'decimal';$('ma').setAttribute('autocapitalize','off');
+  $('mfb').textContent='';$('mfb').className='fb';$('mhint').innerHTML='';$('mnext').hidden=true;
+  ctx=`Maths (${o.nl}): ${MQ.q}\nCorrect answer (do NOT reveal unless she has clearly tried twice): ${fa(MQ.a)}`;
+  if(matchMedia('(pointer:fine)').matches)$('ma').focus();
+  if(!item&&mstage!=='redo'&&!(S.seen&&S.seen[MQ.k]))openUitleg(MQ.k);
+}
+const hintM=t=>{$('mhint').innerHTML='';const d=document.createElement('p');d.className='hint';d.textContent=t;$('mhint').append(d)};
+$('mhen').onclick=()=>hintM(MQ.en);$('mhnl').onclick=()=>hintM(MQ.nl);
+$('mform').addEventListener('submit',e=>{e.preventDefault();if(!$('mnext').hidden)return;
+  const str=typeof MQ.a==='string';const raw=str?$('ma').value.trim().toLowerCase():$('ma').value.replace(/[€\s]/g,'').replace(',','.');if(raw==='')return;
+  const v=Number(raw);
+  if(str?raw===MQ.a.toLowerCase():(Number.isFinite(v)&&Math.abs(v-MQ.a)<0.006)){let p,msg;
+    if(mstage==='redo'){p=6;S.earnedBack+=6;L().redone++;S.redo=S.redo.filter(x=>x!==redoItem);msg=`Punten terugverdiend! +${p}`}
+    else{p=mtries?4:10;if(!mtries){stat(MQ.k,true);track(MQ.k,true)}msg=mtries?`Goed! +${p}`:`Yes! In één keer. +${p}`}
+    award(p);$('mfb').textContent=msg;$('mfb').className='fb ok';$('mcard').classList.remove('pop');void $('mcard').offsetWidth;$('mcard').classList.add('pop');done()}
+  else{if(!mtries&&mstage!=='redo'){stat(MQ.k,false);track(MQ.k,false);addRedo({t:'m',k:MQ.k,q:MQ.q,a:MQ.a,unit:MQ.unit||'',en:MQ.en,nl:MQ.nl})}mtries++;
+    if(mtries<2){$('mfb').textContent='Nog niet. Pak een hint en probeer het nog eens.';$('mfb').className='fb no';hintM(MQ.en)}
+    else{$('mfb').textContent='Het antwoord is '+fa(MQ.a)+(MQ.unit?' '+MQ.unit:'')+'.'+(mstage==='redo'?' Hij blijft in je herkansingen.':' Je kunt de punten terugverdienen bij herkansingen.');$('mfb').className='fb no';hintM(MQ.en);done()}}
+  save();
+});
+function done(){$('ma').disabled=true;if(mstage==='redo'){$('mnext').hidden=false;$('mnext').textContent='Verder';return}mcount++;if(mstage==='warm'||mstage==='math'||mstage==='dt'){ensureToday();S.today[mstage]=mcount;save()}$('mnext').hidden=false;$('mnext').textContent=mcount<mtotal?'Volgende som':'Klaar!'}
+$('mnext').onclick=()=>{
+  if(mstage==='redo')return nextRedo();
+  if(mcount<mtotal){nextSum();return}
+  if(mstage==='warm')return stageDone('warm','Opgewarmd! Nu lezen.');
+  if(mstage==='math')return stageDone('math','Rekenen klaar! Even pauze, dan schrijven.');
+  if(mstage==='dt'){ensureToday();if(S.today.write)return stageDone('write','Schrijf-clip klaar!');toast('d/t klaar! Nu je eigen tekst.');return openWrite()}
+  if(mstage==='rescue'){const y=ago(1);if(!S.days.includes(y))S.days.push(y);award(10);toast('Streak gered! +10');save();return show('home')}
+  toast('Vijf sommen klaar!');show('home')};
+
+/* re-do pile */
+let redoLeft=0;
+function startRedo(){redoLeft=S.redo.length;nextRedo(true)}
+function nextRedo(first){
+  if(!first&&redoItem&&S.redo.includes(redoItem)){S.redo=S.redo.filter(x=>x!==redoItem).concat(redoItem)}
+  save();
+  if(!first)redoLeft--;
+  if(redoLeft<=0||!S.redo.length){toast(S.redo.length?'Goed gedaan! De rest komt later terug.':'Alle herkansingen gedaan!');redoItem=null;return show('home')}
+  redoItem=S.redo[0];
+  if(redoItem.t==='m'){mstage='redo';mtopic=null;show('math');nextSum(redoItem)}
+  else{const t=findText(redoItem.id);if(!t||!t.qs[redoItem.qi]){S.redo.shift();return nextRedo(true)}openRead(Object.assign({},t,{qs:[t.qs[redoItem.qi]],ch:0,kick:'Herkansing · '+(t.kick||'Leesclub')}),'redo',redoItem)}
+}
+
+/* leesclub */
+function club(){
+  const chs=chapters(),next=chs.find(c=>c.ch===S.storyDone+1);
+  const b=$('nextch');b.disabled=false;
+  if(next){b.textContent=`Lees ${next.title.replace(':',' ·')}`;b.dataset.mode='read'}
+  else if(sample){b.textContent=`Pixel schrijft hoofdstuk ${S.storyDone+1}`;b.dataset.mode='gen'}
+  else{b.textContent='Alle hoofdstukken gelezen';b.disabled=true;b.dataset.mode=''}
+  $('chs').innerHTML=chs.map(c=>`<button class="${c.ch<=S.storyDone?'r':''}" data-ch="${c.ch}">H${c.ch}</button>`).join('');
+  try{if(!$('ttitle').value&&S.books.length)$('ttitle').value=S.books[S.books.length-1].title}catch(e){}
+}
+$('nextch').onclick=async()=>{const b=$('nextch');
+  if(b.dataset.mode==='read'){const c=chapters().find(x=>x.ch===S.storyDone+1);if(c)openRead(c,'club');return}
+  if(b.dataset.mode!=='gen'||!sample)return;
+  b.disabled=true;$('chmsg').textContent='Pixel schrijft het volgende hoofdstuk…';$('chmsg').className='fb';
+  const n=S.storyDone+1,prev=chapters().slice(-3).map(c=>c.title+'\n'+c.body).join('\n\n');
+  const prompt=`You are writing a Dutch children's mystery serial called "Het Kattenoog" for a 10-year-old in groep 7 (reading level AVI E6/M7). Story so far: Noor (11) got her grandmother's old phone with a mysterious app (an orange cat's-eye icon) that films about ten seconds into the future. It only works 7 times; oma warned: never use the seventh. Characters: Noor, her cat Mango, best friend Sem, oma, oma's old inventor friend. Recordings used so far are tracked on screen as "Opname X van 7"; use at most one new recording per chapter, and never reach recording 7 until chapter 10. Exciting but not scary or violent.\n\nThe last chapters:\n${prev}\n\nWrite chapter ${n}: 220-280 words, short sentences, lots of dialogue, ending on a cliffhanger. Return JSON only: {"title": "Hoofdstuk ${n}: <Dutch title>", "body": paragraphs separated by a blank line, "words": [[Dutch word exactly as written in body, short English meaning]] (8-10 harder words), "qs": [3 objects {"q": Dutch question, "o": [4 Dutch options], "c": index of correct option, "en": hint in simple English that does not give the answer}]}. Mix question types: what happened, why, verwijswoord or woordbetekenis.`;
+  try{const v=await sample.json(prompt,{modelTier:'default'});const t=clean(v,n);if(!t)throw{code:'shape'};S.story=(S.story||[]).concat(t);save();$('chmsg').textContent='';club();openRead(t,'club')}
+  catch(err){$('chmsg').textContent=err&&err.code==='rate_limited'?'Pixel is even moe. Probeer het zo nog eens.':'Dat lukte niet. Probeer het nog eens.';$('chmsg').className='fb no';b.disabled=false}
+};
+$('chs').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const c=chapters().find(x=>x.ch===+b.dataset.ch);if(!c)return;if(c.ch>S.storyDone+1){$('chmsg').textContent='Eerst de hoofdstukken ervoor lezen!';$('chmsg').className='fb no';return}openRead(c,'free')});
+function clean(v,ch){
+  const ok=v&&typeof v.title==='string'&&typeof v.body==='string'&&v.body.length>80&&Array.isArray(v.qs)&&v.qs.length>=3&&v.qs.every(q=>q&&typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length>=2&&Number.isInteger(q.c)&&q.c>=0&&q.c<q.o.length);
+  if(!ok)return null;
+  const t={id:(ch?'k':'x')+Date.now(),kick:String(v.kick||'Nieuw').slice(0,30),title:v.title.slice(0,120),body:v.body.slice(0,3000),words:(Array.isArray(v.words)?v.words:[]).filter(w=>Array.isArray(w)&&w.length>=2).slice(0,12).map(w=>[String(w[0]),String(w[1])]),qs:v.qs.slice(0,5).map(q=>({q:String(q.q),o:q.o.map(String),c:q.c,en:String(q.en||'Lees de tekst nog eens goed.')}))};
+  if(ch)t.ch=ch;return t;
+}
+
+/* own-book timer */
+const TT=600;let tLeft=TT,tRun=null;
+const tDraw=()=>{$('clock').textContent=Math.floor(tLeft/60)+':'+String(tLeft%60).padStart(2,'0');$('tbar').style.width=((TT-tLeft)/TT*100)+'%'};
+$('tstart').onclick=()=>{if(tRun){clearInterval(tRun);tRun=null;$('tstart').textContent='Verder';return}
+  if(tLeft<=0)return;$('tstart').textContent='Pauze';
+  tRun=setInterval(()=>{tLeft--;tDraw();if(tLeft<=0){clearInterval(tRun);tRun=null;$('tstart').textContent='Start';$('tstart').disabled=true;$('tform').hidden=false;toast('Tien minuten gelezen!')}},1000)};
+$('treset').onclick=()=>{clearInterval(tRun);tRun=null;tLeft=TT;tDraw();$('tstart').textContent='Start';$('tstart').disabled=false;$('tform').hidden=true};
+$('tform').addEventListener('submit',e=>{e.preventDefault();const title=$('ttitle').value.trim();if(!title)return;
+  S.books.push({d:dayStr(),title:title.slice(0,80),sum:$('tsum').value.trim().slice(0,200),min:10});L().mins+=10;addRead(title.slice(0,80));$('tsum').value='';
+  ensureToday();S.today.club=1;award(25);$('treset').onclick();stageDone('club','Leesclub-clip klaar! +25');});
+
+/* writing */
+const PROMPTS=[
+{nl:'Je mag één dag meedoen met Katseye. Wat ga je doen?',en:'You get to spend one day with Katseye. What do you do? Tell it in order.',bank:['eerst','daarna','toen','repeteren','het podium','spannend','tot slot']},
+{nl:'Beschrijf jouw droomkamer, alsof het een Pinterest-bord is.',en:'Describe your dream bedroom like a Pinterest board: colours, things, lights.',bank:['de muur','zachte kleuren','lampjes','een plant','gezellig','omdat','mijn favoriete']},
+{nl:'Schrijf de tekst voor een TikTok-video. Wat zeg je in de eerste twee seconden?',en:'Write the script for a TikTok. Start with a strong hook, then explain what happens.',bank:['kijk eens','wist je dat','eerst','daarna','volg me','het geheim']},
+{nl:'Jij vindt de telefoon met het kattenoog. Wat film je als eerste, en wat zie je?',en:'You find the cat\'s-eye phone from the story. What do you film first, and what do you see?',bank:['het scherm','opeens','ik schrok','tien seconden','gelukkig','de opname']},
+{nl:'Schrijf een bericht aan je beste vriendin over je weekend.',en:'Write a message to your best friend about your weekend.',bank:['hoi','zaterdag','zondag','het was','grappig','zullen we','groetjes']},
+{nl:'Een kat kan één dag praten. Wat zegt hij tegen jou?',en:'A cat can talk for one day. What does it say to you? You can use speech marks.',bank:['miauw','eigenlijk','ik wil','eten','slapen','zei de kat']},
+{nl:'Leg stap voor stap uit hoe je een filmpje edit.',en:'Explain step by step how you edit a video. Use eerst, daarna, dan and tot slot.',bank:['eerst','daarna','dan','tot slot','knippen','de muziek','de app']},
+{nl:'Wat is je lievelingsliedje, en waarom? Geef twee redenen.',en:'What is your favourite song and why? Give two reasons. Use "want" (because).',bank:['want','omdat','het refrein','de beat','vrolijk','ook']},
+{nl:'Verzin een nieuwe app. Wat doet hij, en waarom is hij handig?',en:'Invent a new app. What does it do and why is it useful?',bank:['mijn app heet','je kunt','handig','omdat','bijvoorbeeld','iedereen']},
+{nl:'Schrijf een recensie van een film of serie die je leuk vond.',en:'Write a review of a film or series you liked. How many stars out of 5, and why?',bank:['sterren','de hoofdpersoon','spannend','grappig','ik raad het aan','want']}
+];
+const STARTERS=[['Ik','Eerst','Op een dag'],['Daarna','Toen','Ook'],['Tot slot','Ik vind het','Gelukkig'],['Bovendien','Maar','Want']];
+const MT={dt:'d/t-werkwoord',hoofdletter:'Hoofdletter',punt:'Punt aan het eind',woordvolgorde:'Woordvolgorde',spelling:'Spelling'};
+const PRI=['dt','hoofdletter','punt','woordvolgorde','spelling'];
+const DH={dt:'Wie doet het? Ik → alleen de stam (ik loop). Hij, zij, het of jij vóór het werkwoord → stam + t (hij loopt). Jij ná het werkwoord → geen t (loop jij?).',hoofdletter:'Elke zin begint met een hoofdletter: a capital letter, like "Ik" or "Daarna". Names too: Avi, Amsterdam.',punt:'Aan het eind van een zin komt een punt (.). Bij een vraag een vraagteken (?).',woordvolgorde:'Begint de zin met een woord als Daarna, Toen of Eerst? Dan komt het werkwoord meteen daarna: "Daarna ga ik".',spelling:'Say the word slowly out loud. Which letter sounds different from how you wrote it?'};
+let wIdx=null,wSub=null,wMode='zin',wz={sents:[],finished:false},FX=null,wkBusy=false;
+try{if(localStorage.getItem('avi-lab-wmode')==='vrij')wMode='vrij'}catch(e){}
+const wDay=()=>Math.floor(Date.now()/864e5);
+const W=()=>PROMPTS[(wIdx??wDay())%PROMPTS.length];
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function openWrite(){show('write')}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const wMsg=(t,c)=>{$('wmsg').textContent=t;$('wmsg').className='fb '+(c||'')};
+const sentsOf=t=>(t.match(/[^.!?]+(?:[.!?]+["'”]?|$)/g)||[]).map(s=>s.trim()).filter(Boolean);
+const tidy=t=>sentsOf(t).map(x=>x.replace(/^(["'“„(]?)([a-zà-ÿ])/,(m,a,b)=>a+b.toUpperCase())).map((x,i,arr)=>i===arr.length-1&&!/[.!?]["'”]?$/.test(x)?x+'.':x).join(' ');
+const tidyLite=t=>t.replace(/^(\s*["'“„(]?)([a-zà-ÿ])/,(m,a,b)=>a+b.toUpperCase()).replace(/([^.!?"'”\s])(\s*)$/,'$1.$2');
+function wFullText(){return wMode==='zin'?(wz.sents.join(' ')+' '+$('zin').value).trim():$('wtext').value.trim()}
+
+function renderWrite(){
+  const p=W();$('wprompt').textContent=p.nl;$('wen').textContent=p.en;
+  $('wbank').innerHTML=p.bank.map(b=>`<button type="button">${esc(b)}</button>`).join('');
+  if(!$('wtext').value){try{$('wtext').value=localStorage.getItem('avi-lab-draft')||''}catch(e){}}
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===wMode));
+  $('wzin').hidden=wMode!=='zin';$('wvrij').hidden=wMode!=='vrij';
+  renderZin();wCount();ctx=`Writing task for Avi (Dutch, groep 7): ${p.nl}`;renderWList();
+}
+function renderZin(){
+  $('sents').innerHTML=wz.sents.map(s=>`<li>${esc(s)} <span class="tk">goed</span></li>`).join('');
+  const n=wz.sents.length;
+  $('zlbl').textContent=n<3?`Zin ${n+1} van 3. Begin bijvoorbeeld met:`:'Bonuszin voor +5? Begin bijvoorbeeld met:';
+  $('starters').innerHTML=STARTERS[Math.min(n,3)].map(s=>`<button type="button">${esc(s)}</button>`).join('');
+  $('zcur').hidden=!!(FX&&FX.mode==='zin');
+}
+function renderWList(){
+  const ws=(S.writing||[]).slice().reverse().slice(0,12);
+  $('wlist').innerHTML=ws.length?ws.map(w=>{const[y,m,d]=w.d.split('-').map(Number);const dt=new Date(y,m-1,d).toLocaleDateString('nl-NL',{day:'numeric',month:'long'});return`<details class="wl"><summary>${dt}: ${esc(w.p)} (${w.words} woorden)</summary><p>${esc(w.text)}</p></details>`}).join(''):'<p class="lead">Nog niks. Je eerste tekst komt hier te staan.</p>';
+}
+function wCount(){
+  const t=$('wtext').value.trim(),words=t?t.split(/\s+/).length:0,sents=t?t.split(/[.!?]+/).filter(s=>s.trim().length>1).length:0;
+  $('wmeter').textContent=`${words} woorden, ${sents} ${sents===1?'zin':'zinnen'}. Doel: 3 zinnen.`;
+  $('wbar').style.width=Math.min(100,sents/3*100)+'%';
+  const ss=sentsOf(t);
+  $('c3').classList.toggle('on',/\b(want|omdat|daarom|eerst|daarna|toen|maar|dus|tot slot)\b/i.test(t));
+  return{words,sents};
+}
+function saveWriting(text){
+  const words=text.split(/\s+/).filter(Boolean).length;S.writing=S.writing||[];
+  if(wSub===null||!S.writing[wSub]){S.writing.push({d:dayStr(),p:W().nl,text:text.slice(0,4000),words});if(S.writing.length>60)S.writing.shift();wSub=S.writing.length-1;L().words+=words}
+  else{const o=S.writing[wSub];L().words+=Math.max(0,words-(o.words||0));o.text=text.slice(0,4000);o.words=words}
+  save();renderWList();
+}
+function finishStage(){
+  ensureToday();const was=S.today.write;S.today.write=1;save();const box=$('wfb');box.innerHTML='';
+  if(was)return;
+  if((S.today.dt||0)>=4){if(!checkMission())toast('Schrijf-clip klaar!');const b=el('button','btn pri','Terug naar de missie');b.dataset.home='1';box.append(b)}
+  else{const b=el('button','btn pri','Nu de d/t-oefening (4 zinnen)');b.dataset.dt='1';box.append(b)}
+}
+function showTops(tops){const b=$('wtops');b.innerHTML='';if(!tops||!tops.length)return;const f=el('div','fbk');f.append(el('b',null,'Wat goed is'));const ul=el('ul');tops.forEach(t=>ul.append(el('li',null,t)));f.append(ul);b.append(f)}
+
+/* mistakes: local checks + Pixel */
+function localMistakes(text){
+  return []; // capitals and full stops are tidied automatically, never marked wrong
+  const out=[],ss=sentsOf(text);
+  ss.forEach((s,i)=>{const m=s.match(/^["'“„(]?([a-zà-ÿ]\S*)/);if(m)out.push({si:i,type:'hoofdletter',fout:m[1],goed:m[1].charAt(0).toUpperCase()+m[1].slice(1),vraag:'Look at the very first letter of this sentence. How should every sentence start?',hint:DH.hoofdletter,uitleg:'Een nieuwe zin begint altijd met een hoofdletter.'})});
+  const li=ss.length-1,last=ss[li];
+  if(last&&!/[.!?]["'”]?$/.test(last)){const lw=last.split(/\s+/).pop();out.push({si:li,end:true,type:'punt',fout:lw,goed:lw+'.',vraag:'This sentence is finished, but something is missing at the very end. What is it?',hint:DH.punt,uitleg:'Elke zin eindigt met een punt, of met een vraagteken als het een vraag is.'})}
+  return out;
+}
+async function pixelCheck(text,unit,before){
+  if(!sample)return null;
+  const p=W();
+  const prompt=`You are Pixel, a warm cartoon-cat writing coach for Avi, 10, in groep 7 of a Dutch primary school. English is her first language; she writes in Dutch and gets discouraged easily, so be kind. Writing task: "${p.nl}".${before?` Her earlier sentences (already checked, do not mark these): "${before}".`:''} Check this ${unit}:\n"""\n${text}\n"""\nFind at most 2 real mistakes, most important first, using these types: "dt" (d/t or other verb-ending mistakes), "woordvolgorde" (Dutch word order, e.g. inversion after Daarna/Toen/Eerst/Gisteren, or the verb at the end after omdat/als/dat), "spelling" (clearly misspelled Dutch words). NEVER mark commas, full stops, question marks or capital letters: the app tidies those automatically and marking them upsets her. Ignore English words she used because she did not know the Dutch word. Ignore style; only mark clear errors a groep 7 teacher would mark. Return JSON only: {"tops":[1 or 2 short, specific compliments in simple English],"mistakes":[{"type":"dt|woordvolgorde|spelling","fout":"text copied EXACTLY from her writing: 1 to 4 words, or for woordvolgorde the whole sentence exactly as she wrote it","goed":"the corrected version of exactly that fragment (for woordvolgorde the whole corrected sentence)","vraag":"a guiding question in simple English that helps her find the fix herself WITHOUT giving the answer","hint":"a stronger hint in simple English that names the Dutch rule, e.g. hij/zij/het: stam + t","uitleg":"one short sentence explaining the rule"}]}. If there are no mistakes, return an empty mistakes array.`;
+  const v=await sample.json(prompt,{modelTier:'default'});
+  const tops=Array.isArray(v&&v.tops)?v.tops.filter(x=>typeof x==='string').slice(0,2):[];
+  const ms=(Array.isArray(v&&v.mistakes)?v.mistakes:[]).filter(m=>m&&['dt','woordvolgorde','spelling'].includes(m.type)&&typeof m.fout==='string'&&typeof m.goed==='string'&&m.fout.trim()&&m.fout.length<400&&m.fout.trim()!==m.goed.trim()&&text.includes(m.fout)).map(m=>({type:m.type,fout:m.fout,goed:m.goed.trim().slice(0,400),vraag:typeof m.vraag==='string'&&m.vraag?m.vraag:'Read this bit again slowly. What could be different?',hint:typeof m.hint==='string'?m.hint:'',uitleg:typeof m.uitleg==='string'?m.uitleg:''}));
+  return{tops,ms};
+}
+function mergeM(text,loc,px){
+  const ss=sentsOf(text),all=loc.map(m=>Object.assign({},m));
+  (px||[]).forEach(m=>{if((m.type==='hoofdletter'||m.type==='punt')&&loc.some(l=>l.type===m.type))return;if(all.some(a=>a.fout.toLowerCase()===m.fout.toLowerCase()))return;const si=ss.findIndex(s=>s.includes(m.fout));if(si<0)return;all.push(Object.assign({si},m))});
+  all.forEach(m=>{if(!m.hint)m.hint=DH[m.type]});
+  return all.sort((a,b)=>PRI.indexOf(a.type)-PRI.indexOf(b.type)).slice(0,2);
+}
+
+/* guided fixing, one mistake at a time */
+function curSent(m){
+  const ss=sentsOf(FX.text);let s=ss[m.si];
+  if(s&&s.includes(m.fout))return s;
+  s=ss.find(x=>x.includes(m.fout));if(s)return s;
+  const lo=m.fout.toLowerCase();s=ss.find(x=>x.toLowerCase().includes(lo));
+  if(s){const i=s.toLowerCase().indexOf(lo);m.fout=s.slice(i,i+m.fout.length);return s}
+  return null;
+}
+function applyFix(text,m,val){
+  const ss=sentsOf(text);let s=ss[m.si];if(!s||!s.includes(m.fout))s=ss.find(x=>x.includes(m.fout));if(!s)return text;
+  let ns;
+  if(m.type==='woordvolgorde'){ns=val;const e=s.match(/[.!?]["'”]?$/);if(!/[.!?]["'”]?$/.test(ns)&&e)ns+=e[0]}
+  else{const k=m.end?s.lastIndexOf(m.fout):s.indexOf(m.fout);ns=s.slice(0,k)+val+s.slice(k+m.fout.length)}
+  return text.replace(s,ns);
+}
+function startFix(text,ms,mode,done){FX={text,ms,i:0,hints:0,tries:0,mode,done,tiles:null};renderZin();nextFix(true)}
+function nextFix(first){
+  if(!first)FX.i++;
+  while(FX.i<FX.ms.length&&!curSent(FX.ms[FX.i]))FX.i++;
+  if(FX.i>=FX.ms.length){const f=FX;FX=null;$('fixbox').innerHTML='';renderZin();f.done(f.text);return}
+  FX.hints=0;FX.tries=0;FX.tiles=null;renderFix();
+  try{$('fixbox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}catch(e){}
+}
+const toks=t=>t.replace(/[.!?]+["'”]?$/,'').split(/\s+/).filter(Boolean);
+function renderFix(){
+  const m=FX.ms[FX.i],s=curSent(m)||'',box=$('fixbox');box.innerHTML='';
+  const c=el('div','fixc');box.append(c);
+  const h=el('div','fh');h.append(el('span',null,`Pixel-tip ${FX.i+1} van ${FX.ms.length}`),el('span','tchip',MT[m.type]));c.append(h);
+  const ps=el('p','fsent'),k=m.end?s.lastIndexOf(m.fout):s.indexOf(m.fout);
+  if(k>=0)ps.append(document.createTextNode(s.slice(0,k)),el('mark',null,m.fout),document.createTextNode(s.slice(k+m.fout.length)));else ps.textContent=s;
+  c.append(ps,el('p','fq',m.vraag));
+  if(m.type==='woordvolgorde'){
+    if(!FX.tiles){const w=toks(m.goed);let o=w.map((_,i)=>i);for(let t=0;t<6;t++){o.sort(()=>Math.random()-.5);if(o.some((v,i)=>v!==i))break}FX.tiles={w,pool:o,placed:[]}}
+    const T=FX.tiles,tray=el('div','tray'),pool=el('div','tiles');
+    if(!T.placed.length)tray.append(el('span','lbl','Tik de woorden in de goede volgorde.'));
+    T.placed.forEach((ix,j)=>{const b=el('button','tile2',T.w[ix]);b.type='button';b.onclick=()=>{T.placed.splice(j,1);T.pool.push(ix);renderFix()};tray.append(b)});
+    T.pool.forEach((ix,j)=>{const b=el('button','tile2',T.w[ix]);b.type='button';b.onclick=()=>{T.pool.splice(j,1);T.placed.push(ix);if(!T.pool.length)checkTiles();else renderFix()};pool.append(b)});
+    c.append(tray,pool);
+  }else{
+    const r=el('div','fxrow'),inp=el('input'),b=el('button','btn pri','Check');
+    inp.id='fxin';inp.value=m.fout;inp.setAttribute('autocapitalize','off');inp.setAttribute('autocomplete','off');inp.setAttribute('spellcheck','false');inp.setAttribute('aria-label','Verbeter dit stukje');
+    b.onclick=()=>tryFix(inp.value);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryFix(inp.value)}});
+    r.append(inp,b);c.append(r);
+  }
+  const hb=el('div','row'),b1=el('button','btn','Hint'),b2=el('button','btn','Laat het antwoord zien');
+  b1.id='fxhint';b2.id='fxshow';b1.onclick=()=>{FX.hints=Math.max(FX.hints,1);showHint()};b2.onclick=()=>{FX.hints=2;showHint()};
+  const b3=el('button','btn','Laat maar zo');b3.onclick=()=>nextFix();hb.append(b1,b2,b3);c.append(hb);
+  const hd=el('div');hd.id='fxh';c.append(hd);const fm=el('p','fb');fm.id='fxmsg';c.append(fm);
+  if(FX.hints)showHint();
+}
+function showHint(){
+  const m=FX.ms[FX.i],h=$('fxh');if(!h)return;h.innerHTML='';
+  if(FX.hints>=1)h.append(el('p','hint',m.hint||DH[m.type]));
+  if(FX.hints>=2){const p=el('p','hint');p.append(document.createTextNode('Zo moet het: '),el('b',null,m.goed));const b=el('button','btn pri','Zet erin');b.onclick=()=>fixed(m.goed);h.append(p,b);$('fxshow').hidden=true}
+  if(FX.hints>=1)$('fxhint').hidden=true;
+}
+function checkTiles(){
+  const T=FX.tiles,ok=T.placed.map(i=>T.w[i]).join(' ')===T.w.join(' ');
+  if(ok)return fixed(FX.ms[FX.i].goed);
+  FX.tries++;renderFix();const fm=$('fxmsg');fm.textContent='Bijna! Tik op een woord in het vak om het terug te zetten.';fm.className='fb no';
+  if(FX.tries>=2&&FX.hints<1){FX.hints=1;showHint()}
+}
+function tryFix(val){
+  const m=FX.ms[FX.i],v=val.trim().replace(/\s+/g,' ');let ok;
+  if(m.type==='punt')ok=new RegExp('^'+escRe(m.goed.replace(/[.!?]$/,''))+'[.!?]$').test(v);
+  else if(m.type==='hoofdletter')ok=v===m.goed;
+  else ok=v.toLowerCase()===m.goed.toLowerCase();
+  if(ok)return fixed(m.type==='punt'?v:m.goed);
+  FX.tries++;const fm=$('fxmsg');
+  if(FX.tries>=2&&FX.hints<1){FX.hints=1;showHint();fm.textContent='Nog niet. Hier is een hint!'}else fm.textContent='Nog niet helemaal. Kijk nog eens goed.';
+  fm.className='fb no';
+}
+function fixed(val){
+  const m=FX.ms[FX.i],pts=FX.hints===0?8:FX.hints===1?5:2,s=curSent(m);
+  if(m.type==='dt'&&s){S.dtOwn=S.dtOwn||[];if(!S.dtOwn.some(o=>o.s===s)){S.dtOwn.push({s,fout:m.fout,goed:m.goed});if(S.dtOwn.length>20)S.dtOwn.shift()}}
+  FX.text=applyFix(FX.text,m,val);
+  const e=L();e.fixed=(e.fixed||0)+1;e.mist=e.mist||{};e.mist[m.type]=(e.mist[m.type]||0)+1;
+  award(pts);
+  const c=$('fixbox').firstChild;c.innerHTML='';
+  c.append(el('p','fb ok',`${FX.hints===0?'Helemaal zelf gevonden!':'Goed zo!'} +${pts}`),el('p','fsent',sentsOf(FX.text)[m.si]||''));
+  if(m.uitleg)c.append(el('p','hint',m.uitleg));
+  const last=FX.i>=FX.ms.length-1,b=el('button','btn pri',last?'Klaar':'Volgende tip');b.onclick=()=>nextFix();c.append(b);
+  try{b.focus({preventScroll:true})}catch(x){}
+}
+
+/* sentence-by-sentence mode */
+function acceptZin(s){
+  wz.sents.push(s);$('zin').value='';saveWriting(wz.sents.join(' '));
+  if(wz.sents.length===3&&!wz.finished){wz.finished=true;award(10);wMsg('Je tekst is af! +10 bonus.','ok');finishStage()}
+  else wMsg(wz.sents.length>3?'Bonuszin! +5':`Zin ${wz.sents.length} klaar! +5`,'ok');
+  renderZin();if(matchMedia('(pointer:fine)').matches)$('zin').focus();
+}
+async function checkZin(){
+  if(wkBusy||FX)return;const s=$('zin').value.trim().replace(/\s+/g,' ');
+  if(s.split(' ').length<3){wMsg('Maak je zin iets langer: minstens 3 woorden.','no');return}
+  $('wtops').innerHTML='';$('wfb').innerHTML='';
+  const loc=localMistakes(s);let px=null;
+  if(sample){wkBusy=true;$('zcheck').disabled=true;wMsg('Pixel leest je zin…');try{px=await pixelCheck(s,'one sentence',wz.sents.join(' '))}catch(e){px=null}wkBusy=false;$('zcheck').disabled=false}
+  wMsg('');
+  if(px&&px.tops.length)showTops(px.tops.slice(0,1));
+  const ms=mergeM(s,loc,px&&px.ms);
+  award(5);
+  if(!ms.length)return acceptZin(tidy(s));
+  wMsg(`Mooie zin! +5. Pixel heeft nog ${ms.length===1?'een tip':'twee tips'} voor extra punten.`,'ok');
+  startFix(s,ms,'zin',t=>acceptZin(tidy(t)));
+}
+$('zcheck').onclick=checkZin;
+$('zin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checkZin()}});
+$('starters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=$('zin');z.value=z.value.trim()?z.value.trimEnd()+' '+b.textContent+' ':b.textContent+' ';z.focus()});
+
+/* free-writing mode */
+$('wsend').onclick=async()=>{
+  if(wkBusy||FX)return;
+  const text=tidyLite($('wtext').value.trim()),{words,sents}=wCount();
+  if(words<10||sents<3){wMsg('Nog een paar zinnen! Je doel is 3 zinnen.','no');return}
+  const first=wSub===null||!S.writing[wSub];saveWriting(text);if(first)award(15);
+  try{localStorage.removeItem('avi-lab-draft')}catch(e){}
+  $('wtops').innerHTML='';$('wfb').innerHTML='';
+  const loc=localMistakes(text);let px=null;
+  if(sample){wkBusy=true;$('wsend').disabled=true;wMsg('Opgeslagen! Pixel leest je tekst…','ok');try{px=await pixelCheck(text,'text','')}catch(e){px=null}wkBusy=false;$('wsend').disabled=false}
+  if(px&&px.tops.length)showTops(px.tops);
+  const ms=mergeM(text,loc,px&&px.ms);
+  const end=t=>{$('wtext').disabled=false;$('wtext').value=t;saveWriting(t);wCount();wMsg(ms.length?'Klaar! Je tekst is opgeslagen.':first?'Opgeslagen! +15 punten. Pixel vindt hem helemaal goed.':'Opgeslagen! Pixel vindt hem helemaal goed.','ok');finishStage();
+    if(!sample){const f=el('div','fbk');f.append(el('b',null,'Check je tekst ook zelf'));const ul=el('ul');['Lees hem hardop. Klinkt elke zin goed?','Check de werkwoorden: ik word, hij wordt, word jij?'].forEach(x=>ul.append(el('li',null,x)));f.append(ul);$('wfb').append(f)}};
+  if(!ms.length)return end(text);
+  wMsg((first?'Opgeslagen! +15 punten. ':'')+(ms.length===1?'Pixel heeft één tip om je tekst nóg beter te maken.':'Pixel heeft twee tips om je tekst nóg beter te maken.'),'ok');
+  $('wtext').disabled=true;startFix(text,ms,'vrij',end);
+};
+
+/* shared controls */
+$('wtext').addEventListener('input',()=>{wCount();try{localStorage.setItem('avi-lab-draft',$('wtext').value)}catch(e){}});
+$('wbank').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ta=wMode==='zin'?$('zin'):$('wtext');if(ta.disabled)return;const s=ta.selectionStart??ta.value.length,pre=ta.value.slice(0,s),post=ta.value.slice(s);const add=(pre&&!/\s$/.test(pre)?' ':'')+b.textContent+' ';ta.value=pre+add+post;ta.focus();const c=(pre+add).length;try{ta.setSelectionRange(c,c)}catch(x){}if(ta.id==='wtext')wCount()});
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b||FX||wkBusy)return;wMode=b.dataset.m;wSub=null;try{localStorage.setItem('avi-lab-wmode',wMode)}catch(x){}wMsg('');renderWrite()});
+$('wother').onclick=()=>{if(wkBusy)return;if(FX){FX=null;$('fixbox').innerHTML='';$('wtext').disabled=false}wIdx=(wIdx??wDay())+1;wSub=null;wz={sents:[],finished:false};$('zin').value='';$('wtops').innerHTML='';$('wfb').innerHTML='';wMsg('');renderWrite()};
+
+/* stats */
+$('books').innerHTML=BOOKS.map(b=>`<div class="book"><div class="cover" style="background:${b[3]}">${esc(b[0].split(' ')[0])}</div><div><b>${esc(b[0])}</b><span class="meta">${esc(b[1])}</span><p>${esc(b[2])}</p></div></div>`).join('');
+function stats(){
+  const L=Math.floor(S.points/LV),into=S.points%LV;
+  $('lvl').textContent=LEVELS[Math.min(L,LEVELS.length-1)];
+  $('lvlbar').style.width=(into/LV*100)+'%';
+  $('lvlnext').textContent=L<LEVELS.length-1?`Nog ${LV-into} punten tot ${LEVELS[L+1]}.`:'Hoogste level bereikt. Legendarisch.';
+  const mins=S.books.reduce((a,b)=>a+(b.min||0),0);
+  $('figs').innerHTML=[[S.points,'punten'],[S.days.length,'missies gehaald'],[S.storyDone,'hoofdstukken Kattenoog'],[mins,'minuten eigen boek'],[S.earnedBack,'punten terugverdiend'],[(S.writing||[]).length,'teksten geschreven']].map(f=>`<div class="fig2"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+  renderLog();renderWard();renderPrizes();
+  const MW={};for(let i=0;i<7;i++){const e=S.log&&S.log[ago(i)];if(e&&e.mist)for(const k in e.mist)MW[k]=(MW[k]||0)+e.mist[k]}
+  const mx=Math.max(1,...Object.values(MW));
+  $('mistlead').textContent=Object.keys(MW).length?'Pixel-tips die je deze week hebt gedaan. Hoe vaker, hoe beter je ze zelf gaat zien.':'Deze week nog geen Pixel-tips gedaan.';
+  $('mistrows').innerHTML=PRI.filter(k=>MW[k]).map(k=>`<div class="statrow"><span>${MT[k]}</span><div class="bar"><i style="width:${MW[k]/mx*100}%;background:var(--pink)"></i></div><span>${MW[k]}×</span></div>`).join('');
+  const d=new Date();d.setDate(d.getDate()-13);let c='';for(let i=0;i<14;i++){c+=`<i class="${S.days.includes(dayStr(d))?'on':''}" title="${dayStr(d)}"></i>`;d.setDate(d.getDate()+1)}$('cal').innerHTML=c;
+  const rows=[['lezen','Begrijpend lezen']].concat(Object.entries(TOPICS).map(([k,o])=>[k,o.nl]));
+  $('statrows').innerHTML=rows.map(([k,n])=>{const s=S.stats[k]||{t:0,c:0};const p=s.t?Math.round(s.c/s.t*100):0;return`<div class="statrow"><span>${n}${TOPICS[k]?` <small class="niv">niv. ${lvOf(k)}</small>`:''}</span><div class="bar"><i style="width:${p}%"></i></div><span>${s.t?p+'%':'–'}</span></div>`}).join('');
+}
+function renderLog(){
+  const ks=Object.keys(S.log||{}).sort().reverse().slice(0,14);
+  if(!ks.length){$('logsum').textContent='Wat je elke dag hebt gedaan.';$('logbook').innerHTML='<p class="lead">Nog leeg. Na je eerste vraag verschijnt hier je dag.</p>';return}
+  const wk=ks.filter(k=>k>=ago(6)).reduce((a,k)=>a+(S.log[k].pts||0),0);
+  $('logsum').textContent=`Laatste 7 dagen: ${wk} punten verdiend.`;
+  $('logbook').innerHTML=ks.map(k=>{const e=S.log[k],[y,m,dd]=k.split('-').map(Number);const dt=new Date(y,m-1,dd).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});const bits=[];if(e.ok)bits.push(`${e.ok} goed in één keer`);if(e.redone)bits.push(`${e.redone} herkansing${e.redone>1?'en':''} opgelost`);if(e.words)bits.push(`${e.words} woorden geschreven`);if(e.fixed)bits.push(`${e.fixed} Pixel-tip${e.fixed>1?'s':''} gedaan`);if(e.mins)bits.push(`${e.mins} minuten eigen boek`);return`<div class="logday"><div><b>${dt}</b>${e.mission?'<span class="badge">Missie gehaald</span>':''}<span class="lt">${bits.join(', ')||'Even geoefend'}</span>${e.read&&e.read.length?`<span class="lt">Gelezen: ${e.read.map(esc).join(', ')}</span>`:''}</div><div class="lp">+${e.pts||0}</div></div>`}).join('');
+}
+let resetArm=false;
+$('reset').onclick=()=>{if(!resetArm){resetArm=true;$('resetmsg').textContent='Zeker weten? Klik nog een keer om alles te wissen.';$('resetmsg').className='fb no';return}S=def();save();resetArm=false;$('resetmsg').textContent='Alles is gewist.';stats();head()};
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('#rescue')){openMath('rescue');return}
+  if(e.target.closest('#redo')){startRedo();return}
+  if(e.target.closest('[data-dt]')){openMath('dt','dt');return}
+  const t=e.target.closest('[data-topic]');if(t){openMath('free',t.dataset.topic);return}
+  const x=e.target.closest('[data-text]');if(x){const tx=findText(x.dataset.text);if(tx)openRead(tx,'free');return}
+  if(e.target.closest('[data-home]')){show('home');return}
+  const n=e.target.closest('.tabs button');if(n){const v=n.dataset.v;if(v==='math'){ensureToday();if(prog('warm')<5)openMath('warm');else if(prog('read')&&prog('math')<8)openMath('math');else openMath('free')}else show(v);return}
+  if(e.target.closest('[data-ask]'))openPixel();
+});
+$('go').onclick=()=>{const s=curStage();if(!s)return;if(s.k==='warm')openMath('warm');else if(s.k==='read')openRead(textOfDay(),'read');else if(s.k==='math')openMath('math');else if(s.k==='write'){if((S.today.dt||0)<4)openMath('dt','dt');else openWrite()}else show('books')};
+
+/* Pixel tutor (Claude) */
+let sample=null,tts=null,chat=[],chatCtx='';
+const SYS=`You are Pixel, a friendly cartoon cat who tutors Avi, a 10-year-old in groep 7 of a Dutch primary school. English is her first language; she understands Dutch. She may have ADHD, so keep every reply SHORT (max 5 short lines), one step at a time, warm and a bit funny, never a lecture. Explain in simple English first, then give the key Dutch words she needs. Do not give the final answer straight away: give the next step or a hint. Only if she has clearly tried and is still stuck may you show the full working. When she is writing her own text, never write it for her: help only with ideas, words and spelling. Plain text only, no markdown.`;
+function openPixel(){
+  if(chatCtx!==ctx){chat=[];chatCtx=ctx;$('log').innerHTML=''}
+  $('shctx').textContent=ctx?'Pixel kijkt mee met je opdracht.':'Vraag Pixel alles over rekenen of Nederlands.';
+  if(!chat.length&&!$('log').children.length)addMsg('px','Miauw! Waar zit je vast? You can ask in English.');
+  $('sheet').hidden=false;
+}
+function addMsg(who,text){const m=document.createElement('div');m.className='msg '+who;m.textContent=text;$('log').append(m);$('log').scrollTop=1e6;return m}
+async function ask(q){
+  if(!sample||!q.trim())return;
+  addMsg('me',q);let content=q;if(!$('v-write').hidden)content+='\n\n[Her text so far: '+(wFullText().slice(0,1500)||'(nothing yet)')+']';chat.push({role:'user',content});
+  const m=addMsg('px','Pixel denkt na…');
+  const input=chat.map((c,i)=>i===0?{role:'user',content:SYS+'\n\nWhat Avi is working on right now:\n'+(chatCtx||'(nothing open)')+'\n\nAvi says: '+c.content}:c);
+  try{const r=await sample(input,{cache:false,modelTier:'quick',onText:({text})=>{m.textContent=text;$('log').scrollTop=1e6}});m.textContent=r.text;chat.push({role:'assistant',content:r.text})}
+  catch(err){chat.pop();m.textContent=err&&err.code==='rate_limited'?'Pixel doet even een dutje. Probeer het zo nog eens.':err&&err.code==='not_granted'?'Pixel mag nu niet praten. Gebruik de hint-knoppen.':'Oeps, dat lukte niet. Probeer het nog eens.'}
+}
+$('askform').addEventListener('submit',e=>{e.preventDefault();const v=$('askin').value;$('askin').value='';ask(v)});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('shclose').onclick=()=>$('sheet').hidden=true;
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
+
+$('genbtn').onclick=async()=>{
+  const topic=$('gentopic').value.trim()||'katten';if(!sample)return;
+  $('genbtn').disabled=true;$('genmsg').textContent='Pixel schrijft…';$('genmsg').className='fb';
+  const prompt=`Write a short Dutch reading-comprehension text (begrijpend lezen) for a 10-year-old in groep 7 in the Netherlands, about: "${topic}". Magazine style, fun, 4 short paragraphs, 150-190 words, simple sentences, age-appropriate and factually correct. Return JSON only: {"kick": short Dutch category (1-2 words), "title": Dutch title, "body": the text with paragraphs separated by a blank line, "words": [[Dutch word exactly as it appears in body, short English meaning]] (8-10 harder words), "qs": [4 objects {"q": Dutch question, "o": [4 Dutch options], "c": index of correct option, "en": a hint in simple English that does not give the answer away}]}. Mix question types: hoofdgedachte, verwijswoord, woordbetekenis, signaalwoord, doel van de tekst.`;
+  try{const v=await sample.json(prompt,{modelTier:'default'});const t=clean(v,0);if(!t)throw{code:'shape'};
+    S.extra=(S.extra||[]).concat(t).slice(-20);save();$('genmsg').textContent='';$('gentopic').value='';openRead(t,'free');
+  }catch(err){$('genmsg').textContent=err&&err.code==='rate_limited'?'Pixel is even moe. Probeer het zo nog eens.':'Dat lukte niet. Probeer een ander onderwerp.';$('genmsg').className='fb no'}
+  $('genbtn').disabled=false;
+};
+
+$('speak').onclick=async()=>{if(!tts)return;try{if($('speak').dataset.on==='1'){tts.stop();return}await tts.speak(RT.title+'. '+RT.body.replace(/\n+/g,' '),{language:'nl',rate:.9})}catch(e){}};
+
+const cl=window.claude;
+if(cl&&cl.use){
+  cl.use('sample').then(s=>{if(!s)return;sample=s;document.querySelectorAll('[data-ask]').forEach(b=>b.hidden=false);$('genbox').hidden=false;if(!$('v-books').hidden)club()}).catch(()=>{});
+  cl.use('db').then(async d=>{if(!d){setSync(false);return}const ref=d.doc('progress/avi');
+    try{const snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),10000))]);dref=ref;
+      const r=snap.exists?snap.data():null;
+      if(r&&(r.updated||0)>(S.updated||0)){S=Object.assign(def(),JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}head();paintPixels();if(!$('v-home').hidden)home();if(!$('v-stats').hidden)stats();setSync(true)}
+      else if(!r||(S.updated||0)>(r.updated||0)){if(S.updated)await pushCloud();else setSync(true)}
+      else setSync(true);
+    }catch(e){setSync(false)}}).catch(()=>setSync(false));
+  cl.use('tts').then(t=>{if(!t)return;tts=t;$('speak').hidden=false;t.onState(({state})=>{$('speak').dataset.on=state==='speaking'?'1':'0';$('speak').textContent=state==='speaking'?'Stop voorlezen':'Lees voor'})}).catch(()=>{});
+}
+
+/* levels, wardrobe, prizes, uitleg */
+const lvOf=k=>(S.lv&&S.lv[k])||2;
+function track(k,ok){if(!TOPICS[k])return;S.lv=S.lv||{};S.hist=S.hist||{};const h=S.hist[k]||(S.hist[k]=[]);h.push(ok?1:0);if(h.length>6)h.shift();const lv=lvOf(k);
+  if(h.length>=4&&h.slice(-4).every(x=>x)&&lv<3){S.lv[k]=lv+1;S.hist[k]=[];toast(`Level omhoog! ${TOPICS[k].nl}: niveau ${lv+1}`)}
+  else if(h.length>=3&&h.slice(-3).filter(x=>!x).length>=2&&lv>1){S.lv[k]=lv-1;S.hist[k]=[]}}
+const ACC={
+strik:{slot:'hoofd',name:'Strik',at:50,svg:'<g transform="translate(46 12) rotate(20)"><path d="M0 0 L-8 -5 L-8 5Z M0 0 L8 -5 L8 5Z" fill="#c6ff3d" stroke="#1a0b3d" stroke-width="1"/><circle r="2.2" fill="#5b21f0"/></g>'},
+zonnebril:{slot:'gezicht',name:'Zonnebril',at:150,svg:'<g fill="#1a0b3d"><rect x="14.5" y="29" width="16" height="10" rx="4"/><rect x="33.5" y="29" width="16" height="10" rx="4"/><rect x="30" y="31.5" width="4" height="2"/></g><g fill="#fff" opacity=".55"><rect x="17" y="31" width="5" height="2" rx="1"/><rect x="36" y="31" width="5" height="2" rx="1"/></g>'},
+vlinderdas:{slot:'nek',name:'Vlinderdas',at:300,svg:'<g transform="translate(32 58)"><path d="M0 0 L-9 -5 L-9 5Z M0 0 L9 -5 L9 5Z" fill="#5b21f0" stroke="#1a0b3d" stroke-width="1"/><circle r="2.4" fill="#c6ff3d"/></g>'},
+koptelefoon:{slot:'hoofd',name:'Koptelefoon',at:500,svg:'<path d="M9 32 C7 4 57 4 55 32" fill="none" stroke="#1a0b3d" stroke-width="3.5" stroke-linecap="round"/><rect x="3" y="26" width="9" height="15" rx="4" fill="#c6ff3d" stroke="#1a0b3d" stroke-width="1.5"/><rect x="52" y="26" width="9" height="15" rx="4" fill="#c6ff3d" stroke="#1a0b3d" stroke-width="1.5"/>'},
+hartjesbril:{slot:'gezicht',name:'Hartjesbril',at:750,svg:'<g fill="#ff2e5b" stroke="#1a0b3d" stroke-width="1.2"><path d="M23 40 C13 33 15 26 20 27.5 C21.6 28 23 29.5 23 30.5 C23 29.5 24.4 28 26 27.5 C31 26 33 33 23 40Z"/><path d="M41 40 C31 33 33 26 38 27.5 C39.6 28 41 29.5 41 30.5 C41 29.5 42.4 28 44 27.5 C49 26 51 33 41 40Z"/></g><path d="M29 31 Q32 29 35 31" fill="none" stroke="#1a0b3d" stroke-width="1.5"/>'},
+sjaal:{slot:'nek',name:'Sjaal',at:1000,svg:'<path d="M13 52 Q32 62 51 52 L53 58 Q32 69 11 58Z" fill="#c6ff3d" stroke="#1a0b3d" stroke-width="1"/><path d="M40 59 L43 71 L50 69 L46 58Z" fill="#c6ff3d" stroke="#1a0b3d" stroke-width="1"/><g stroke="#5b21f0" stroke-width="2.5"><line x1="20" y1="55.5" x2="19.5" y2="61.5"/><line x1="28" y1="57.5" x2="27.8" y2="63.5"/><line x1="36" y1="57.5" x2="36.3" y2="63.5"/><line x1="44" y1="62" x2="47" y2="61"/></g>'},
+kroon:{slot:'hoofd',name:'Kroon',at:1500,svg:'<path d="M20 15 L22 2 L27 9 L32 0 L37 9 L42 2 L44 15Z" fill="#ffc928" stroke="#1a0b3d" stroke-width="1.2" stroke-linejoin="round"/><circle cx="32" cy="10" r="1.8" fill="#ff3d9a"/><circle cx="25" cy="12" r="1.2" fill="#5b21f0"/><circle cx="39" cy="12" r="1.2" fill="#5b21f0"/>'},
+feesthoed:{slot:'hoofd',name:'Feesthoed',at:2000,svg:'<path d="M24 16 L32 -9 L40 16Z" fill="#00a3c4" stroke="#1a0b3d" stroke-width="1.2" stroke-linejoin="round"/><path d="M26.2 9 L37.8 9 M28.6 1.5 L35.4 1.5" stroke="#c6ff3d" stroke-width="2.5"/><circle cx="32" cy="-9" r="3" fill="#ff3d9a"/>'}
+};
+function pixelSVG(w){w=w||{};const lay=['nek','gezicht','hoofd'].map(sl=>w[sl]&&ACC[w[sl]]?ACC[w[sl]].svg:'').join('');return`<svg viewBox="-6 -14 76 86" aria-hidden="true"><use href="#cat" x="0" y="0" width="64" height="64"/>${lay}</svg>`}
+function paintPixels(){const m=pixelSVG(S.wear);document.querySelectorAll('[data-pixel]').forEach(el=>{el.innerHTML=m})}
+function renderWard(){
+  const W=S.wear||{},items=Object.entries(ACC),got=items.filter(([,a])=>S.points>=a.at).length,next=items.find(([,a])=>S.points<a.at);
+  $('wardlead').textContent=next?`${got} van ${items.length} spullen verdiend. Nog ${next[1].at-S.points} punten tot: ${next[1].name}.`:'Alles verdiend! Pixel is de best geklede kat van Nederland.';
+  $('wgrid').innerHTML=items.map(([id,a])=>{const open=S.points>=a.at,on=W[a.slot]===id;return`<button class="witem ${open?'':'lock'} ${on?'on':''}" data-wear="${id}" ${open?'':'disabled'}>${pixelSVG({[a.slot]:id})}${a.name}<small>${open?(on?'Draagt hij nu':'Tik: aandoen'):'bij '+a.at+' punten'}</small></button>`}).join('');
+  paintPixels();
+}
+const prizeGot=p=>Math.min(p.cost,Math.max(0,S.points-p.start));
+let pOpen=false,delArm=null;
+function renderPrizes(){
+  const P=S.prizes||[];
+  $('prizes').innerHTML=P.length?P.map(p=>{const g=prizeGot(p);return`<div class="card prize"><div style="flex:1 1 220px"><b>${esc(p.name)}</b><span>${p.state==='given'?'Uitgereikt. Genieten!':g>=p.cost?'Gehaald! Laat het aan papa zien.':`${g} van ${p.cost} punten`}</span><div class="bar" style="margin-top:6px"><i style="width:${g/p.cost*100}%;background:#ffc928"></i></div></div></div>`}).join(''):'<p class="lead">Nog geen prijzen. Vraag papa om er een toe te voegen!</p>';
+  $('pinlead').textContent=S.pin?'Enter your parent code to manage prizes.':'Choose a parent code (4 to 6 digits). Only you can then add prizes or reset the app.';
+  $('plist').innerHTML=P.map(p=>`<div class="prow"><span>${esc(p.name)}: ${p.cost} punten${p.state==='given'?' (uitgereikt)':''}</span>${p.state!=='given'?`<button class="btn" data-pgive="${esc(p.id)}">Uitgereikt</button>`:''}<button class="btn" data-pdel="${esc(p.id)}">${delArm===p.id?'Zeker?':'Verwijder'}</button></div>`).join('');
+  $('pbody').hidden=!pOpen;$('plock').hidden=pOpen;
+}
+$('pinok').onclick=()=>{const v=$('pin').value.trim(),m=$('pinmsg');if(!/^\d{4,6}$/.test(v)){m.textContent='Use 4 to 6 digits.';m.className='fb no';return}if(!S.pin){S.pin=v;save()}if(v===S.pin){pOpen=true;$('pin').value='';m.textContent=''}else{m.textContent='Wrong code.';m.className='fb no'}renderPrizes()};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pinok').click()}});
+$('plockbtn').onclick=()=>{pOpen=false;renderPrizes()};
+$('pform').addEventListener('submit',e=>{e.preventDefault();if(!pOpen)return;const name=$('pname').value.trim().slice(0,60),cost=Math.max(10,Math.round(+$('pcost').value||0));if(!name)return;S.prizes=S.prizes||[];S.prizes.push({id:'p'+Date.now(),name,cost,start:S.points,state:'open'});save();$('pname').value='';renderPrizes()});
+const UITLEG={
+breuken:{t:'Breuken: stukjes pizza',s:['The bottom number (de noemer) tells you how many equal slices.','The top number (de teller) tells you how many slices you take.','"van" means: share it out, then take your slices.'],ex:['3/4 van 20','20 : 4 = 5 (one slice)','5 × 3 = 15','Antwoord: 15'],j:'Fun fact: 2/4 is exactly the same pizza as 1/2. Same amount, just smaller slices.'},
+komma:{t:'Kommagetallen: denk aan geld',s:['Put the numbers under each other with the commas in one straight line, like a zip.','Empty spot? Fill it with a 0: 2,5 is the same as 2,50.','Add or take away as normal. The comma drops straight down.'],ex:['  2,50','+ 1,75','= 4,25'],j:'Trick: pretend it is money. €2,50 + €1,75 = €4,25.'},
+procent:{t:'Procenten: per honderd',s:['% means "out of 100". 100% is everything.','50% = half (: 2). 25% = a quarter (: 4). 10% = : 10.','Harder ones are made of easy ones: 20% = 10% twice, 75% = 25% three times.'],ex:['25% van 80','25% = een kwart','80 : 4 = 20','Antwoord: 20'],j:'10% is the superhero: almost every percentage starts with it.'},
+meten:{t:'Meten: de trap',s:['Picture a staircase: km, hm, dam, m, dm, cm, mm.','One step DOWN (smaller unit): × 10, the comma moves right.','One step UP (bigger unit): : 10, the comma moves left.'],ex:['3,5 km = ? m','km to m is 3 steps down','× 1000: 3,5 becomes 3500','Antwoord: 3500 m'],j:'kg to g and l to ml work the same way: both × 1000.'},
+verhaal:{t:'Verhaaltjessommen: het plan',s:['Read it twice. The first time just for the story.','Find the numbers and the question. What do they actually want to know?','Pick your sum. "samen / in totaal" = plus, "over / terug" = min, "elk / per" = keer, "eerlijk verdelen" = delen.','Check: does the answer make sense? A magazine never costs €400.'],ex:['Je hebt €10. Een tijdschrift kost €3,50.','"houd je over" = min','10,00 − 3,50 = 6,50','Antwoord: €6,50'],j:'Two questions hiding in one? Do them one at a time.'},
+delen:{t:'Delen: hoe vaak past het?',s:['":" means divide: how many times does the small number fit into the big one?','Start with a × 10 jump to get close fast.','Then do the last bit with your tables.'],ex:['144 : 12','12 × 10 = 120, so 24 is left','12 × 2 = 24','10 + 2 = 12'],j:'Check it backwards: 12 × 12 = 144. Yes!'},
+dt:{t:'d/t: wie doet het?',s:['Find the stam: the verb without -en. worden becomes word.','ik: just the stam. ik word.','hij, zij, het, a name, or jij BEFORE the verb: stam + t. hij wordt, jij wordt.','jij AFTER the verb: no t. word jij?'],ex:['Test it with "lopen":','ik loop, hij loopt, loop jij?','So: ik word, hij wordt, word jij?'],j:'Stam already ends in t (praten becomes praat)? Then no extra t: hij praat.'},
+lezen:{t:'Begrijpend lezen: de speurtocht',s:['Look at the title first: what will it be about?','Read the question, then go hunting in the text for the answer.','Verwijswoorden (dat, die, hij, ze) point back to something earlier.','Signaalwoorden help: want / omdat = a reason, maar / toch = but, eerst / daarna = the order.'],ex:['Hoofdgedachte?','= what the WHOLE text is about,','not just one sentence.'],j:'Stuck on a word? Tap it for the English.'}
+};
+function openUitleg(k){const u=UITLEG[k];if(!u)return;$('ut').textContent=u.t;$('us').innerHTML=u.s.map(x=>`<li>${esc(x)}</li>`).join('');$('uex').innerHTML='<small>Voorbeeld</small>'+u.ex.map(x=>`<div>${esc(x)}</div>`).join('');$('uj').textContent=u.j;paintPixels();$('uitleg').hidden=false;S.seen=S.seen||{};if(!S.seen[k]){S.seen[k]=1;save()}}
+$('uok').onclick=()=>{$('uitleg').hidden=true};
+$('uitleg').addEventListener('click',e=>{if(e.target.id==='uitleg')$('uitleg').hidden=true});
+$('muit').onclick=()=>openUitleg(MQ&&MQ.k);
+$('ruit').onclick=()=>openUitleg('lezen');
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-wear]');if(w&&!w.disabled){const id=w.dataset.wear,a=ACC[id];S.wear=S.wear||{};S.wear[a.slot]=S.wear[a.slot]===id?null:id;save();renderWard();return}
+  const g=e.target.closest('[data-pgive]');if(g&&pOpen){const p=(S.prizes||[]).find(x=>x.id===g.dataset.pgive);if(p){p.state='given';save();renderPrizes()}return}
+  const d=e.target.closest('[data-pdel]');if(d&&pOpen){const id=d.dataset.pdel;if(delArm!==id){delArm=id;renderPrizes();return}delArm=null;S.prizes=(S.prizes||[]).filter(x=>x.id!==id);save();renderPrizes()}
+});
+
+/* splash + dad joke of the day */
+const JOKES=[
+['Why did the cat sit on the computer?','To keep an eye on the mouse.'],
+['What do you call a pile of cats?','A meowntain.'],
+['Why was the maths book sad?','It had too many problems.'],
+["What's a cat's favourite colour?",'Purrrrple.'],
+['Why are cats bad at telling stories?','They only have one tail.'],
+['Why did the music teacher need a ladder?','To reach the high notes.'],
+['What do you call a fish with no eyes?','A fsh.'],
+["Why can't you trust stairs?","They're always up to something."],
+['Why did the scarecrow win a prize?','He was outstanding in his field.'],
+['What do you call a sleeping dinosaur?','A dino-snore.'],
+['Why is six afraid of seven?','Because seven eight nine.'],
+['Why did the bicycle fall over?','It was two tyred.'],
+['What does a cloud wear under its raincoat?','Thunderwear.'],
+['How do you make an octopus laugh?','With ten-tickles.'],
+['Why did the phone wear glasses?','It lost all its contacts.'],
+['Why did the biscuit go to the doctor?','It was feeling crumby.'],
+['Why are fish so clever?','They live in schools.'],
+['Why did the girl take a ladder to school?','She wanted to go to high school.'],
+['What did one wall say to the other wall?',"I'll meet you at the corner."],
+["Why don't eggs tell jokes?","They'd crack each other up."],
+['What do you call a fake noodle?','An impasta.'],
+['Why did the teddy bear say no to pudding?','She was already stuffed.'],
+['Why did the TikTok video feel so cool?','It had loads of fans.'],
+['What do you call a cat who loves to bowl?','An alley cat.'],
+['Why did the pencil go to bed?','It was feeling a bit blunt.'],
+['How does a penguin build its house?','Igloos it together.'],
+['What do cats eat for breakfast?','Mice Krispies.'],
+['Why was the computer cold?','It left its Windows open.'],
+['What do you call a dog that does magic?','A Labracadabrador.'],
+['Why did the banana go to the doctor?',"It wasn't peeling well."]
+];
+{const j=JOKES[Math.floor(Date.now()/864e5)%JOKES.length];$('jq').textContent=j[0];$('ja').textContent=j[1];
+ $('jshow').onclick=()=>{$('ja').hidden=false;$('jshow').hidden=true;$('letsgo').focus()};
+ const closeSplash=()=>{$('splash').hidden=true};$('letsgo').onclick=closeSplash;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('splash').hidden)closeSplash()});}
+
+paintPixels();tDraw();show('home');
+if(!(window.claude&&window.claude.use)){const sy=$('sync');if(sy)sy.textContent='Je voortgang wordt op dit apparaat bewaard.'}
+}
+</script>
+
+</html>
